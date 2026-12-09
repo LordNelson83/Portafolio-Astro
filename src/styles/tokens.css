@@ -1,0 +1,98 @@
+/* ==========================================================================
+   tokens.css — decisiones de diseño del nuevo sistema (Figma → código)
+   Fuente: frames "02B — Byråanalys_1" (1440) y "02B — Byråanalys_mobil (390)"
+   Regla: los componentes usan SOLO tokens semánticos (sección 2), nunca primitivos.
+   ========================================================================== */
+
+:root {
+  /* ===== 1. PRIMITIVOS: el color tal cual, sin intención ===== */
+  --navy-900:   #15243B;
+  --cream-50:   #F8FBEE;
+  --orange-500: #FF7022; /* bordes, cifras y titulares grandes */
+  --orange-300: #FF9A62; /* texto ≤ 18 px: contraste ≥ 4,5:1 (G-12) */
+  --teal-500:   #00B4C8;
+  --teal-800:   #0D6471;
+  --gold-500:   #C8A050; /* titulares grandes y la cita del principio */
+  --gold-300:   #E8C98A; /* texto ≤ 18 px: contraste ≥ 4,5:1 (G-12) */
+  --mint-200:   #B8E0E1; /* etiquetas en DM Mono */
+
+  /* ===== 2. SEMÁNTICOS: para qué se usa cada color ===== */
+  --color-bg:                var(--navy-900);
+  --color-text:              var(--cream-50);
+  --color-text-label:        var(--mint-200);
+  --color-text-accent:       var(--orange-300);
+  --color-text-gold:         var(--gold-300);
+  --color-text-link:         var(--teal-500);
+  --color-heading-accent:    var(--orange-500);
+  --color-heading-gold:      var(--gold-500);
+  --color-border-accent:     var(--orange-500);
+  --color-border-card:       var(--teal-800);
+  --color-border-card-hover: var(--teal-500);
+  --color-surface-card:      rgb(0 180 200 / 0.08);  /* teal 8 % */
+  --color-surface-accent:    rgb(255 112 34 / 0.12); /* naranja 12 % */
+  --color-surface-gold:      rgb(200 160 80 / 0.08); /* dorado 8 % */
+
+  /* ===== 3. TIPOGRAFÍA ===== */
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-body:    "DM Sans Variable", system-ui, sans-serif;
+  --font-mono:    "DM Mono", ui-monospace, monospace;
+
+  /* Tamaños fluidos de 390 px (móvil) a 1440 px (escritorio).
+     Fórmula: pendiente = (B − A) / 1050; base = A − pendiente × 390 */
+  --text-hook:      clamp(2.75rem,   1.543rem + 4.952vw, 6rem);      /* 44 → 96  */
+  --text-stat:      clamp(3.5rem,    2.014rem + 6.095vw, 7.5rem);    /* 56 → 120 */
+  --text-result:    clamp(2.5rem,    1.571rem + 3.810vw, 5rem);      /* 40 → 80  */
+  --text-principle: clamp(2.5rem,    1.757rem + 3.048vw, 4.5rem);    /* 40 → 72  */
+  --text-problem:   clamp(2rem,      1.327rem + 2.762vw, 3.8125rem); /* 32 → 61  */
+  --text-quote:     clamp(1.625rem,  1.021rem + 2.476vw, 3.25rem);   /* 26 → 52  */
+  --text-h2:        clamp(1.875rem,  1.457rem + 1.714vw, 3rem);      /* 30 → 48  */
+  --text-h3:        clamp(1.375rem,  1.143rem + 0.952vw, 2rem);      /* 22 → 32  */
+  --text-body:      clamp(1.0625rem, 0.993rem + 0.286vw, 1.25rem);   /* 17 → 20  */
+  --text-card:      clamp(1rem,      0.954rem + 0.190vw, 1.125rem);  /* 16 → 18  */
+  --text-label:     0.75rem;                                         /* 12, fijo */
+
+  --leading-tight: 1.1;   /* titulares Fraunces */
+  --leading-body:  1.5;   /* cuerpo (WCAG 1.4.12 pide poder llegar a 1,5) */
+  --tracking-label: 0.08em; /* etiquetas en mayúsculas */
+
+  /* ===== 4. ESPACIADO (múltiplos de 4) ===== */
+  --space-1:  0.25rem; /* 4  */
+  --space-2:  0.5rem;  /* 8  */
+  --space-3:  0.75rem; /* 12 */
+  --space-4:  1rem;    /* 16 */
+  --space-5:  1.25rem; /* 20 */
+  --space-6:  1.5rem;  /* 24 */
+  --space-8:  2rem;    /* 32 */
+  --space-12: 3rem;    /* 48 */
+
+  --gutter:      clamp(1.5rem, -0.171rem + 6.857vw, 6rem);  /* 24 → 96: margen lateral */
+  --section-gap: clamp(4.5rem,  2.457rem + 8.381vw, 10rem); /* 72 → 160: entre capítulos */
+  --step-gap:    clamp(6rem,    4.514rem + 6.095vw, 10rem); /* 96 → 160: entre pasos 01–05 */
+  --content-max: 78rem;                                     /* 1248 */
+
+  /* ===== 5. FORMA, FOCO Y MOVIMIENTO ===== */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --border-thin:  1px;
+  --border-thick: 2px;
+
+  --focus-ring:   3px solid var(--cream-50); /* ≥ 3:1 sobre el fondo oscuro (2.4.7) */
+  --focus-offset: 3px;
+
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --sticky-top-mobile: 8px; /* Stegbar mobil flota 8 px bajo el borde */
+}
+
+/* Respeta "Reducir movimiento" del sistema (G-10) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
