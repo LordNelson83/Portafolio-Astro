@@ -1,0 +1,103 @@
+---
+/**
+ * PÁGINA DE PRUEBA — solo para probar ProcessNav.
+ * Vive en la rama byraanalys-v2. Cuando el caso nuevo esté listo,
+ * su contenido sustituye a byraanalys.astro y este archivo se borra.
+ */
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ProcessNav from "../../../components/case/ProcessNav.astro";
+import { getLangPaths } from "../../../i18n/utils";
+
+export function getStaticPaths() {
+  return getLangPaths();
+}
+
+const { lang } = Astro.params;
+
+// Textos provisionales: los definitivos saldrán de tu Figma (Processkort → Steg / Fråga)
+const steps = [
+  { id: "steg-1", num: "01", title: "Opportunity Solution Tree", question: "Vilket problem är värt att lösa?" },
+  { id: "steg-2", num: "02", title: "Assumption map", question: "Vilka antaganden är mest riskabla?" },
+  { id: "steg-3", num: "03", title: "Designprincip", question: "Vad ska lösningen alltid göra?" },
+  { id: "steg-4", num: "04", title: "Lo-fi", question: "Hur kan det se ut?" },
+  { id: "steg-5", num: "05", title: "Expertgranskning", question: "Håller lösningen?" },
+];
+---
+
+<BaseLayout lang={lang} title="Byråanalys (test) — Nelson Peña">
+  <div class="case">
+    <header class="case-intro">
+      <p class="case-label">Processen</p>
+      <h1>Från problem till lösning</h1>
+    </header>
+
+    <ProcessNav steps={steps}>
+      {steps.map((s) => (
+        <section class="case-step" id={s.id} aria-labelledby={`${s.id}-h`}>
+          <p class="case-label">Steg {s.num}</p>
+          <h2 id={`${s.id}-h`}>{s.title}</h2>
+          <p>{s.question}</p>
+          <p class="filler">Platshållartext för att få en lång sida att scrolla i.</p>
+          <a href="#">En länk för att testa tabbordningen</a>
+        </section>
+      ))}
+    </ProcessNav>
+
+    <section class="case-step" id="losningen" aria-labelledby="losningen-h">
+      <p class="case-label">Lösningen</p>
+      <h2 id="losningen-h">Här ska stegbaren ha försvunnit</h2>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .case {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    padding-inline: var(--gutter);
+    padding-block: var(--space-12);
+  }
+  .case > *,
+  .case :global(.pn) {
+    max-width: var(--content-max);
+    margin-inline: auto;
+  }
+  .case-intro {
+    margin-bottom: var(--space-8);
+  }
+  .case-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-label);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    line-height: var(--leading-tight);
+    font-weight: 500;
+  }
+  h1 {
+    font-size: var(--text-h2);
+  }
+  h2 {
+    font-size: var(--text-h3);
+    margin-block: var(--space-2) var(--space-4);
+  }
+  .case-step {
+    min-height: 90vh;
+    padding-block: var(--space-12);
+    border-top: var(--border-thin) solid var(--color-border-card);
+  }
+  .case-step a {
+    color: var(--color-text-link);
+    text-decoration: underline;
+  }
+  .filler {
+    margin-block: var(--space-4);
+    max-width: 60ch;
+  }
+</style>

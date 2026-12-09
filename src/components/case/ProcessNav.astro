@@ -1,0 +1,480 @@
+---
+/**
+ * ProcessNav — navegación del proceso de un caso.
+ *
+ * Tres piezas en un solo componente:
+ *   1. Tarjetas (resumen de los pasos, al inicio).
+ *   2. Barra fija (aparece al pasar las tarjetas y te dice en qué paso estás).
+ *   3. En móvil, la barra se convierte en un botón que despliega la lista.
+ *
+ * Los pasos van DENTRO del componente (en el <slot />). Así la barra fija
+ * solo vive mientras duran los pasos y deja de verse sola al llegar a
+ * "Lösningen" (N-10), sin JavaScript.
+ *
+ * Funciona sin JavaScript: las tarjetas y la barra son enlaces normales.
+ * El script solo añade mejoras (paso actual, ocultar/mostrar, menú móvil).
+ *
+ * Props
+ *   steps:  [{ id, num, title, question }]  — id = id de la sección del paso
+ *   labels: textos de la interfaz (para cuando traduzcas a en/es)
+ */
+interface Step {
+  id: string;
+  num: string;
+  title: string;
+  question: string;
+}
+
+interface Props {
+  steps: Step[];
+  labels?: {
+    cardsNav?: string;
+    barNav?: string;
+    step?: string;
+    of?: string;
+    open?: string;
+  };
+}
+
+const { steps, labels = {} } = Astro.props;
+const t = {
+  cardsNav: "Processen i fem steg",
+  barNav: "Processteg",
+  step: "Steg",
+  of: "av",
+  open: "Visa alla steg",
+  ...labels,
+};
+const total = steps.length;
+---
+
+<div class="pn" data-process-nav>
+  <!-- 1. Tarjetas -->
+  <nav class="pn-cards" aria-label={t.cardsNav} data-pn-cards>
+    <ol class="pn-cards__list">
+      {steps.map((s) => (
+        <li>
+          <a class="pn-card" href={`#${s.id}`} data-pn-link={s.id}>
+            <span class="pn-card__num">{t.step} {s.num}</span>
+            <span class="pn-card__title">{s.title}</span>
+            <span class="pn-card__q">{s.question}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <!-- 2. Barra fija -->
+  <nav class="pn-bar" aria-label={t.barNav} data-pn-bar>
+    <div class="pn-bar__inner">
+      <!-- Solo en móvil (el CSS lo oculta en escritorio) -->
+      <button
+        class="pn-bar__toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="pn-bar-list"
+        data-pn-toggle
+      >
+        <span class="pn-bar__status">
+          <span class="pn-bar__count">
+            {t.step} <span data-pn-num>{steps[0].num}</span> {t.of} {String(total).padStart(2, "0")}
+          </span>
+          <span class="pn-bar__current" data-pn-title>{steps[0].title}</span>
+        </span>
+        <span class="visually-hidden">— {t.open}</span>
+        <svg class="pn-bar__chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+
+      <!-- Progreso: decorativo, la info ya está en texto -->
+      <div class="pn-bar__progress" aria-hidden="true">
+        {steps.map((s) => <span class="pn-bar__seg" data-pn-seg={s.id} />)}
+      </div>
+
+      <ol class="pn-bar__list" id="pn-bar-list">
+        {steps.map((s) => (
+          <li>
+            <a class="pn-bar__link" href={`#${s.id}`} data-pn-link={s.id}>
+              <span class="pn-bar__num">{s.num}</span>
+              <span class="pn-bar__title">{s.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+    </div>
+  </nav>
+
+  <!-- 3. Los pasos -->
+  <div class="pn-steps">
+    <slot />
+  </div>
+</div>
+
+<style>
+  /* ── Desplazamiento: que la barra no tape el título al saltar (2.4.11) ── */
+  :global(html:has([data-process-nav])) {
+    scroll-padding-top: calc(var(--site-nav-h, 0px) + var(--pn-bar-h, 3.5rem) + var(--space-4));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has([data-process-nav])) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .pn {
+    --pn-focus: var(--focus-ring);
+  }
+  .pn :is(a, button):focus-visible {
+    outline: var(--pn-focus);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--radius-sm);
+  }
+
+  /* ── 1. Tarjetas (mobile-first: una columna) ── */
+  .pn-cards__list {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .pn-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-5);
+    background: var(--color-surface-card);
+    border: var(--border-thin) solid var(--color-border-card);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .pn-card:hover {
+    border-color: var(--color-border-card-hover);
+  }
+  .pn-card[aria-current="step"] {
+    border: var(--border-thick) solid var(--color-border-accent);
+  }
+  .pn-card__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-label);
+  }
+  .pn-card[aria-current="step"] .pn-card__num {
+    color: var(--color-text-accent);
+  }
+  .pn-card__title {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    line-height: var(--leading-tight);
+    overflow-wrap: break-word;
+    hyphens: auto; /* necesita lang="sv" en <html> (ya lo tienes) */
+  }
+  .pn-card__q {
+    font-size: var(--text-card);
+    line-height: var(--leading-body);
+  }
+
+  @media (min-width: 40em) {
+    .pn-cards__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64em) {
+    .pn-cards__list {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .pn-card__title {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* ── 2. Barra fija ── */
+  .pn-bar {
+    position: sticky;
+    top: calc(var(--site-nav-h, 0px) + var(--sticky-top-mobile));
+    z-index: 100; /* por debajo del menú del sitio (150–300) */
+    margin-block: var(--space-6);
+    background: var(--color-bg);
+    border: var(--border-thin) solid var(--color-border-card);
+    border-radius: var(--radius-lg);
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+  /* Con JS: oculta mientras las tarjetas se ven (no duplicar la navegación) */
+  .pn-bar[data-hidden] {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .pn-bar__inner {
+    position: relative;
+  }
+
+  /* Móvil: botón + lista desplegable */
+  .pn-bar__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 3rem; /* área táctil ≥ 24px (2.5.8), cómoda a 48px */
+    padding: var(--space-3) var(--space-4);
+    background: none;
+    border: 0;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .pn-bar__status {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+  .pn-bar__count {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-accent);
+  }
+  .pn-bar__current {
+    font-size: var(--text-card);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pn-bar__chevron {
+    flex: none;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .pn-bar[data-open] .pn-bar__chevron {
+    transform: rotate(180deg);
+  }
+
+  .pn-bar__list {
+    list-style: none;
+    padding: var(--space-2);
+    border-top: var(--border-thin) solid var(--color-border-card);
+  }
+  /* Con JS, en móvil la lista empieza cerrada */
+  .pn-bar[data-enhanced]:not([data-open]) .pn-bar__list {
+    display: none;
+  }
+  /* Sin JS no hay menú: el botón no hace nada, así que lo ocultamos */
+  .pn-bar:not([data-enhanced]) .pn-bar__toggle {
+    display: none;
+  }
+
+  .pn-bar__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+  }
+  .pn-bar__link:hover {
+    background: var(--color-surface-card);
+  }
+  .pn-bar__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--color-text-label);
+  }
+  .pn-bar__link[aria-current="step"] {
+    background: var(--color-surface-accent);
+  }
+  .pn-bar__link[aria-current="step"] .pn-bar__num {
+    color: var(--color-text-accent);
+  }
+
+  .pn-bar__progress {
+    display: flex;
+    gap: var(--space-1);
+    padding: 0 var(--space-4) var(--space-3);
+  }
+  .pn-bar__seg {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-border-card);
+  }
+  .pn-bar__seg[data-done] {
+    background: var(--color-border-accent);
+  }
+
+  /* Escritorio: lista horizontal, sin botón */
+  @media (min-width: 60em) {
+    .pn-bar {
+      top: calc(var(--site-nav-h, 0px) + var(--space-4));
+    }
+    .pn-bar[data-enhanced] .pn-bar__toggle {
+      display: none;
+    }
+    .pn-bar[data-enhanced]:not([data-open]) .pn-bar__list,
+    .pn-bar__list {
+      display: flex;
+      gap: var(--space-1);
+      border-top: 0;
+    }
+    .pn-bar__list li {
+      flex: 1;
+    }
+    .pn-bar__progress {
+      padding: var(--space-3) var(--space-4) 0;
+    }
+    .pn-bar__link {
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+  }
+
+  /* Pantallas bajas o zoom alto: la barra deja de ser fija (1.4.10 + 2.4.11) */
+  @media (max-height: 30em) {
+    .pn-bar {
+      position: static;
+    }
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+
+<script>
+  function initProcessNav(root: HTMLElement) {
+    const bar = root.querySelector<HTMLElement>("[data-pn-bar]")!;
+    const cards = root.querySelector<HTMLElement>("[data-pn-cards]")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-pn-toggle]")!;
+    const numEl = root.querySelector<HTMLElement>("[data-pn-num]")!;
+    const titleEl = root.querySelector<HTMLElement>("[data-pn-title]")!;
+    const links = [...root.querySelectorAll<HTMLAnchorElement>("[data-pn-link]")];
+    const segs = [...root.querySelectorAll<HTMLElement>("[data-pn-seg]")];
+
+    // Lista única de pasos, en orden, a partir de los enlaces de la barra
+    const barLinks = [...bar.querySelectorAll<HTMLAnchorElement>("[data-pn-link]")];
+    const ids = barLinks.map((a) => a.dataset.pnLink!);
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    bar.setAttribute("data-enhanced", "");
+
+    // ── Alturas: menú del sitio y barra (para scroll-padding y top) ──
+    const html = document.documentElement;
+    const siteNav = document.querySelector<HTMLElement>(".navbar--light");
+    const measure = () => {
+      const navSticky = siteNav && getComputedStyle(siteNav).position === "sticky";
+      html.style.setProperty("--site-nav-h", navSticky ? `${siteNav!.offsetHeight}px` : "0px");
+      html.style.setProperty("--pn-bar-h", `${bar.offsetHeight}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (siteNav) ro.observe(siteNav);
+    ro.observe(bar);
+
+    // ── Mostrar la barra solo cuando las tarjetas ya no se ven ──
+    const setHidden = (hidden: boolean) => {
+      if (hidden) {
+        close(false);
+        bar.setAttribute("data-hidden", "");
+        bar.inert = true;
+      } else {
+        bar.removeAttribute("data-hidden");
+        bar.inert = false;
+      }
+    };
+    // Las tarjetas cuentan como "visibles" mientras su borde inferior quede
+    // por debajo del menú del sitio (si no, la barra tardaría en aparecer).
+    let ticking = false;
+    const checkCards = () => {
+      ticking = false;
+      const navH = parseFloat(html.style.getPropertyValue("--site-nav-h")) || 0;
+      setHidden(cards.getBoundingClientRect().bottom > navH);
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(checkCards);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    checkCards();
+
+    // ── Paso actual: el que cruza una franja en el centro de la pantalla ──
+    const setCurrent = (id: string | null) => {
+      links.forEach((a) => {
+        if (a.dataset.pnLink === id) a.setAttribute("aria-current", "step");
+        else a.removeAttribute("aria-current");
+      });
+      const index = id ? ids.indexOf(id) : -1;
+      segs.forEach((s, i) => s.toggleAttribute("data-done", i <= index));
+      if (index >= 0) {
+        const link = barLinks[index];
+        numEl.textContent = link.querySelector(".pn-bar__num")!.textContent;
+        titleEl.textContent = link.querySelector(".pn-bar__title")!.textContent;
+      }
+    };
+    const currentObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setCurrent((e.target as HTMLElement).id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((s) => currentObserver.observe(s));
+
+    // ── Menú móvil ──
+    function open() {
+      bar.setAttribute("data-open", "");
+      toggle.setAttribute("aria-expanded", "true");
+    }
+    function close(returnFocus: boolean) {
+      if (!bar.hasAttribute("data-open")) return;
+      bar.removeAttribute("data-open");
+      toggle.setAttribute("aria-expanded", "false");
+      if (returnFocus) toggle.focus();
+    }
+    toggle.addEventListener("click", () => {
+      bar.hasAttribute("data-open") ? close(false) : open();
+    });
+    bar.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close(true);
+    });
+    document.addEventListener("click", (e) => {
+      if (!bar.contains(e.target as Node)) close(false);
+    });
+
+    // ── Al elegir un paso: cerrar menú y llevar el foco al título del paso ──
+    links.forEach((a) =>
+      a.addEventListener("click", () => {
+        close(false);
+        measure(); // la barra se ha encogido: actualiza scroll-padding antes del salto
+        const target = document.getElementById(a.dataset.pnLink!);
+        const heading = target?.querySelector<HTMLElement>("h2, h3");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          // Después del salto del ancla, sin volver a desplazar la página
+          requestAnimationFrame(() => heading.focus({ preventScroll: true }));
+        }
+      })
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-process-nav]").forEach(initProcessNav);
+</script>
