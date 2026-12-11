@@ -1,0 +1,275 @@
+---
+/**
+ * Figure — imagen del caso con pie de foto y "Visa större bild".
+ *
+ * - La imagen se optimiza con astro:assets (WebP + varios tamaños con srcset).
+ * - "Visa större bild" abre un <dialog> nativo:
+ *     · el navegador ya atrapa el foco dentro, cierra con Esc
+ *       y devuelve el foco al botón al cerrar (2.1.2, 2.4.3);
+ *     · la imagen grande solo se descarga al abrirlo.
+ * - Sin JavaScript el botón no haría nada, así que empieza oculto
+ *   y el script lo muestra.
+ *
+ * Props
+ *   src:     imagen importada desde src/assets (import x from "...png")
+ *   alt:     texto alternativo (en sueco). "" solo si es decorativa.
+ *   caption: pie de foto (opcional)
+ *   zoom:    mostrar "Visa större bild" (por defecto true)
+ *   eager:   true solo para la primera imagen visible de la página
+ */
+import type { ImageMetadata } from "astro";
+import { Image, getImage } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  zoom?: boolean;
+  eager?: boolean;
+  labels?: { open?: string; close?: string; dialog?: string; hint?: string };
+}
+
+const { src, alt, caption, zoom = true, eager = false, labels = {} } = Astro.props;
+const t = {
+  open: "Visa större bild",
+  close: "Stäng",
+  dialog: "Större bild",
+  hint: "Svep för att se hela bilden",
+  ...labels,
+};
+
+// Versión grande para el diálogo (nunca más ancha que el original)
+const large = zoom
+  ? await getImage({ src, width: Math.min(src.width, 2400), format: "webp" })
+  : null;
+
+// id único para unir el botón con el pie de foto (aria-describedby)
+const uid = `fig-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<figure class="fig" data-fig>
+  <div class="fig__frame">
+    <Image
+      src={src}
+      alt={alt}
+      widths={[390, 780, 1200, 1560].filter((w) => w <= src.width)}
+      sizes="(min-width: 78rem) 78rem, 100vw"
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : "auto"}
+      class="fig__img"
+    />
+  </div>
+
+  {(caption || zoom) && (
+    <figcaption class="fig__caption">
+      {caption && <span id={`${uid}-cap`}>{caption}</span>}
+      {zoom && (
+        <button
+          type="button"
+          class="fig__open"
+          aria-haspopup="dialog"
+          aria-describedby={caption ? `${uid}-cap` : undefined}
+          data-fig-open
+          hidden
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          {t.open}
+        </button>
+      )}
+    </figcaption>
+  )}
+
+  {zoom && large && (
+    <dialog class="fig__dialog" aria-label={caption ? `${t.dialog}: ${caption}` : t.dialog} data-fig-dialog>
+      <div class="fig__bar">
+        <p class="fig__hint">{t.hint}</p>
+        <form method="dialog">
+          <button class="fig__close" type="submit">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+            {t.close}
+          </button>
+        </form>
+      </div>
+      <div class="fig__scroll">
+        <img
+          data-src={large.src}
+          alt={alt}
+          width={large.attributes.width}
+          height={large.attributes.height}
+          class="fig__large"
+          style={`--fig-w: ${large.attributes.width}px`}
+        />
+      </div>
+    </dialog>
+  )}
+</figure>
+
+<style>
+  .fig {
+    margin-block: var(--space-8);
+  }
+  .fig__frame {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: var(--border-thin) solid var(--color-border-card);
+  }
+  .fig__img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .fig__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-3);
+    font-size: var(--text-card);
+    line-height: var(--leading-body);
+    color: var(--color-text);
+  }
+  .fig__caption > span {
+    max-width: 60ch;
+  }
+
+  .fig__open,
+  .fig__close {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem; /* área táctil cómoda (2.5.8 pide ≥ 24px) */
+    padding: var(--space-2) var(--space-3);
+    background: none;
+    border: var(--border-thin) solid var(--color-border-card);
+    border-radius: var(--radius-md);
+    color: var(--color-text-link);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .fig__open[hidden] {
+    display: none;
+  }
+  .fig__open:hover,
+  .fig__close:hover {
+    border-color: var(--color-border-card-hover);
+  }
+  .fig :is(button):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ── Diálogo ── */
+  .fig__dialog {
+    width: min(100vw - 2rem, 120rem);
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: var(--border-thin) solid var(--color-border-card);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+  .fig__dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .fig__dialog::backdrop {
+    background: rgb(10 18 30 / 0.85);
+  }
+  .fig__bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-bottom: var(--border-thin) solid var(--color-border-card);
+  }
+  .fig__close {
+    color: var(--color-text);
+  }
+  /* La imagen se ve entera; si es muy alta, se puede desplazar dentro */
+  .fig__scroll {
+    overflow: auto;
+    padding: var(--space-3);
+  }
+  /* Chrome deja enfocar con Tab una zona con scroll: que se vea el foco */
+  .fig__scroll:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--focus-offset));
+  }
+  .fig__large {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  /* En móvil "más grande" tiene que serlo de verdad: la imagen se muestra
+     más ancha que la pantalla y se recorre deslizando (pan). */
+  .fig__hint {
+    display: none;
+  }
+  @media (max-width: 40em) {
+    .fig__large {
+      max-width: none;
+      width: min(var(--fig-w), 56rem);
+    }
+    .fig__hint {
+      display: block;
+      margin-right: auto;
+      align-self: center;
+      font-size: var(--text-label);
+      color: var(--color-text-label);
+    }
+  }
+
+  /* Que la página de detrás no se desplace con el diálogo abierto */
+  :global(html:has(.fig__dialog[open])) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fig__dialog[open] {
+      animation: fig-in var(--duration-base) var(--ease-out);
+    }
+    @keyframes fig-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-fig]").forEach((fig) => {
+    const openBtn = fig.querySelector<HTMLButtonElement>("[data-fig-open]");
+    const dialog = fig.querySelector<HTMLDialogElement>("[data-fig-dialog]");
+    if (!openBtn || !dialog) return;
+
+    const img = dialog.querySelector<HTMLImageElement>("img[data-src]")!;
+    openBtn.hidden = false;
+
+    openBtn.addEventListener("click", () => {
+      // Descarga la imagen grande solo la primera vez que se abre
+      if (!img.src) img.src = img.dataset.src!;
+      dialog.showModal();
+    });
+
+    // Clic fuera de la caja (en el fondo oscuro) = cerrar
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  });
+</script>

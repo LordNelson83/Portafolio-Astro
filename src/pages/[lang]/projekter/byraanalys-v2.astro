@@ -6,6 +6,8 @@
  */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import ProcessNav from "../../../components/case/ProcessNav.astro";
+import Figure from "../../../components/case/Figure.astro";
+import type { ImageMetadata } from "astro";
 import { getLangPaths } from "../../../i18n/utils";
 
 export function getStaticPaths() {
@@ -13,6 +15,16 @@ export function getStaticPaths() {
 }
 
 const { lang } = Astro.params;
+
+// Carga las imágenes que haya en src/assets/byraanalys/ (si falta alguna, no rompe)
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/byraanalys/*.{png,jpg,jpeg,webp}",
+  { eager: true }
+);
+const img = (name: string) =>
+  Object.entries(files).find(([path]) => path.includes(`/${name}.`))?.[1].default;
+
+const kortvy = img("byraanalys-kortvy");
 
 // Textos provisionales: los definitivos saldrán de tu Figma (Processkort → Steg / Fråga)
 const steps = [
@@ -39,6 +51,15 @@ const steps = [
           <p>{s.question}</p>
           <p class="filler">Platshållartext för att få en lång sida att scrolla i.</p>
           <a href="#">En länk för att testa tabbordningen</a>
+          {s.id === "steg-4" && (kortvy ? (
+            <Figure
+              src={kortvy}
+              alt="Provisorisk alt-text – ersätts med texten från tillgänglighetsdokumentet (avsnitt 5)."
+              caption="Provisorisk bildtext för att testa komponenten."
+            />
+          ) : (
+            <p class="filler">⚠ Exportera <code>byraanalys-kortvy.png</code> till <code>src/assets/byraanalys/</code> för att se Figure här.</p>
+          ))}
         </section>
       ))}
     </ProcessNav>
