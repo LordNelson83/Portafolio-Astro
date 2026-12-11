@@ -15,7 +15,7 @@ export const translations = {
       contact: "Kontakt",
     },
     home: {
-      eyebrow:    "— Utvalda projekt",
+      eyebrow:    "— UX & produktdesign",
       title:      "360° Design",
       heroTag:    "Hej!",
       heroHeadline: "Jag designar inte bara gränssnitt — jag hittar de problem som användarna inte vet att de har.",
@@ -194,17 +194,17 @@ export const translations = {
     },
     projekter: {
       eyebrow:    "Portfolio · Projekt & Erfarenheter",
-      h1:         "Projekter",
-      sub:        "Tre projekt — grafik, UX/UI och frontend. Varje ett steg framåt.",
+      h1:         "Projekt",
+      sub:        "Tre case inom UX och produktdesign — från research till prototyp och kod.",
       ctaEyebrow: "Vad händer härnäst?",
       ctaTitle:   "Låt oss bygga något",
       ctaEm:      "extraordinary",
       ctaBtn:     "Kontakta mig",
       stats: [
-        { value: "3",     label: "Projekt · Urval" },
+        { value: "3",     label: "Case · Urval" },
         { value: "UX",    label: "Research · Design" },
         { value: "React", label: "Frontend · Kod" },
-        { value: "Adobe", label: "Grafisk Produktion" },
+        { value: "Figma", label: "Prototyp · System" },
       ],
       projects: [
         {
@@ -530,7 +530,7 @@ export const translations = {
       contact: "Contact",
     },
     home: {
-      eyebrow:    "— Selected projects",
+      eyebrow:    "— UX & product design",
       title:      "360° Design",
       heroTag:    "Hi!",
       heroHeadline: "I don't just design interfaces — I find the problems users don't know they have.",
@@ -710,16 +710,16 @@ export const translations = {
     projekter: {
       eyebrow:    "Portfolio · Projects & Experience",
       h1:         "Projects",
-      sub:        "Three projects — graphics, UX/UI and frontend. Each one a step forward.",
+      sub:        "Three UX and product design cases — from research to prototype and code.",
       ctaEyebrow: "What's next?",
       ctaTitle:   "Let's build something",
       ctaEm:      "extraordinary",
       ctaBtn:     "Contact me",
       stats: [
-        { value: "3",     label: "Projects · Selection" },
+        { value: "3",     label: "Cases · Selection" },
         { value: "UX",    label: "Research · Design" },
         { value: "React", label: "Frontend · Code" },
-        { value: "Adobe", label: "Graphic Production" },
+        { value: "Figma", label: "Prototype · System" },
       ],
       projects: [
         {
@@ -1040,7 +1040,7 @@ export const translations = {
       contact: "Contacto",
     },
     home: {
-      eyebrow:    "— Proyectos destacados",
+      eyebrow:    "— UX y diseño de producto",
       title:      "360° Design",
       heroTag:    "¡Hola!",
       heroHeadline: "No solo diseño interfaces — encuentro los problemas que los usuarios no saben que tienen.",
@@ -1220,16 +1220,16 @@ export const translations = {
     projekter: {
       eyebrow:    "Portfolio · Proyectos & Experiencia",
       h1:         "Proyectos",
-      sub:        "Tres proyectos — gráfica, UX/UI y frontend. Cada uno un paso adelante.",
+      sub:        "Tres casos de UX y diseño de producto — de la investigación al prototipo y el código.",
       ctaEyebrow: "¿Qué sigue?",
       ctaTitle:   "Construyamos algo",
       ctaEm:      "extraordinario",
       ctaBtn:     "Contáctame",
       stats: [
-        { value: "3",     label: "Proyectos · Selección" },
+        { value: "3",     label: "Casos · Selección" },
         { value: "UX",    label: "Investigación · Diseño" },
         { value: "React", label: "Frontend · Código" },
-        { value: "Adobe", label: "Producción Gráfica" },
+        { value: "Figma", label: "Prototipo · Sistema" },
       ],
       projects: [
         {

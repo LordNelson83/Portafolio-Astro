@@ -1,11 +1,11 @@
-﻿---
+---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { getLangPaths, useTranslations } from "../../../i18n/utils";
-import UxUiDesignIsland from "../../../components/UxUiDesignIsland";
+import OakDemoIsland from "../../../components/OakDemoIsland";
 import "../../../pagesCSS/UxUiDesign.css";
 
 export function getStaticPaths() {
-  return ["sv", "en", "es"].map(lang => ({ params: { lang, id: "1" } }));
+  return ["sv", "en", "es"].map(lang => ({ params: { lang } }));
 }
 
 const { lang } = Astro.params;
@@ -13,6 +13,6 @@ const t = useTranslations(lang);
 const ux = t("uxui");
 ---
 
-<BaseLayout lang={lang} isHome={false} title={"UX/UI Design — Nelson Peña"}>
-  <UxUiDesignIsland ux={ux} lang={lang} client:load />
+<BaseLayout lang={lang} isHome={false} title={"Gymplanerare · Video-demo — Nelson Peña"}>
+  <OakDemoIsland ux={ux} lang={lang} client:load />
 </BaseLayout>

@@ -104,7 +104,7 @@ export default function OmMigIsland({ aboutData }) {
   const legend = about.legend || [];
 
   return (
-    <main className="om-main">
+    <div className="om-main">
       <div className="om-left">
         <section className="om-hero">
           <h1 className="om-h1">
@@ -139,6 +139,11 @@ export default function OmMigIsland({ aboutData }) {
             </div>
           </div>
         </section>
+        {about.bgHref && (
+          <p className="om-bakgrund">
+            <a href={about.bgHref}>{about.bgLabel} <span aria-hidden="true">→</span></a>
+          </p>
+        )}
       </div>
 
       <div className="om-right">
@@ -176,6 +181,6 @@ export default function OmMigIsland({ aboutData }) {
       </div>
 
       {showDiplom && <DiplomModal onClose={() => setShowDiplom(false)} />}
-    </main>
+    </div>
   );
 }

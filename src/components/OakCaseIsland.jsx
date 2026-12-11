@@ -59,7 +59,7 @@ export default function OakCaseIsland({ oakData, lang }) {
 
       {/* â”€â”€ NAV â”€â”€ */}
       <nav className="oc-nav" aria-label="Sidnavigation">
-        <a href={"/" + lang + "/grafiskproduktion"} className="oc-back">
+        <a href={"/" + lang + "/projekter"} className="oc-back">
           <span className="oc-back__arrow" aria-hidden="true">←</span>
           <span>{oakData.back}</span>
         </a>

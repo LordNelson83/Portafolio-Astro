@@ -1,0 +1,158 @@
+---
+/**
+ * Bakgrund — trabajo anterior a UX (grafisk produktion, cross media, 3D-print).
+ * Página secundaria a propósito: no está en el menú ni en la portada.
+ * Se llega desde "Om mig" y desde el enlace pequeño bajo los case.
+ * Ya usa el sistema nuevo (tokens + Fraunces/DM Sans).
+ */
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { getLangPaths } from "../../../i18n/utils";
+
+export function getStaticPaths() {
+  return getLangPaths();
+}
+
+const { lang } = Astro.params;
+
+const copy = {
+  sv: {
+    title: "Bakgrund",
+    lead: "Innan jag specialiserade mig på UX och produktdesign arbetade jag med grafisk produktion, cross media och 3D-print. Här finns ett urval av det arbetet.",
+    back: "Tillbaka till mina case",
+    items: [
+      { label: "Cross media", sub: "Print · Editorial · Branding · Tidningsmagasin", href: "bakgrund/cross-media" },
+      { label: "3D-print", sub: "Shapr3D · Modellering · Produktion", href: "bakgrund/3d-print" },
+    ],
+  },
+  en: {
+    title: "Background",
+    lead: "Before specialising in UX and product design, I worked in graphic production, cross media and 3D printing. Here is a selection of that work.",
+    back: "Back to my cases",
+    items: [
+      { label: "Cross media", sub: "Print · Editorial · Branding · Magazine", href: "bakgrund/cross-media" },
+      { label: "3D printing", sub: "Shapr3D · Modelling · Production", href: "bakgrund/3d-print" },
+    ],
+  },
+  es: {
+    title: "Trayectoria",
+    lead: "Antes de especializarme en UX y diseño de producto, trabajé en producción gráfica, cross media e impresión 3D. Aquí tienes una selección de ese trabajo.",
+    back: "Volver a mis casos",
+    items: [
+      { label: "Cross media", sub: "Print · Editorial · Branding · Revista", href: "bakgrund/cross-media" },
+      { label: "Impresión 3D", sub: "Shapr3D · Modelado · Producción", href: "bakgrund/3d-print" },
+    ],
+  },
+}[lang] ?? null;
+const c = copy!;
+---
+
+<BaseLayout lang={lang} title={`${c.title} — Nelson Peña`}>
+  <div class="bg-page">
+    <p class="bg-label">Nelson Peña</p>
+    <h1>{c.title}</h1>
+    <p class="bg-lead">{c.lead}</p>
+
+    <ul class="bg-list" role="list">
+      {c.items.map((it) => (
+        <li>
+          <a class="bg-card" href={`/${lang}/${it.href}`}>
+            <span class="bg-card__label">{it.label}</span>
+            <span class="bg-card__sub">{it.sub}</span>
+            <span class="bg-card__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <p class="bg-back">
+      <a href={`/${lang}/projekter`}><span aria-hidden="true">←</span> {c.back}</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .bg-page {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    padding: var(--section-gap) var(--gutter);
+    min-height: 70vh;
+  }
+  .bg-page > * {
+    max-width: 48rem;
+  }
+  .bg-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-label);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: var(--text-h2);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    margin-block: var(--space-2) var(--space-4);
+  }
+  .bg-lead {
+    max-width: 60ch;
+  }
+  .bg-list {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+    margin-block: var(--space-8);
+  }
+  @media (min-width: 40em) {
+    .bg-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .bg-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: var(--border-thin) solid var(--color-border-card);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-card);
+    color: var(--color-text);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .bg-card:hover {
+    border-color: var(--color-border-card-hover);
+  }
+  .bg-card:focus-visible,
+  .bg-back a:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .bg-card__label {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    line-height: var(--leading-tight);
+  }
+  .bg-card__sub {
+    font-size: var(--text-card);
+    color: var(--color-text-label);
+  }
+  .bg-card__arrow {
+    position: absolute;
+    top: var(--space-5);
+    right: var(--space-5);
+    color: var(--color-text-accent);
+  }
+  .bg-back a {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-text-link);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

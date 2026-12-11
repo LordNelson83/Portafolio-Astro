@@ -19,12 +19,17 @@ const FEATURED_TILE = {
   accent: "#00a6b4",
 };
 
+// Solo case de UX/producto en la portada. El resto vive en /bakgrund.
 const TILES = [
-  { num:"02", label:"UX/UI Design", sub:"Research · Prototyping · System",                  path:"/" + lang + "/uxuidesign",       accent:"#ffffff" },
-  { num:"03", label:"Projekter",    sub:"Tidningsmagasin · Gymplanerare · E-handelsprojekt", path:"/" + lang + "/grafiskproduktion", accent:"#ffa205" },
-  { num:"04", label:"Cross Media",  sub:"Print · Editorial · Branding",                     path:"/" + lang + "/crossmedia",       accent:"#ffffff" },
-  { num:"05", label:"3D Print",     sub:"Shapr3D · Modelling · Production",                 path:"/" + lang + "/threedprint",      accent:"#ffa205" },
+  { num:"02", label:"Gymplanerare · OAK", sub:"UX Research · Personas · Hi-Fi", path:"/" + lang + "/projekter/oak-case", accent:"#ffffff" },
+  { num:"03", label:"E-handel · Solenia", sub:"Frontend · React · API",          path:"/" + lang + "/projekter#ehandel",  accent:"#ffa205" },
 ];
+
+const WORK = {
+  sv: { title: "Utvalda case",     all: "Alla projekt",   bg: "Bakgrund: grafisk produktion, cross media och 3D-print" },
+  en: { title: "Selected cases",   all: "All projects",   bg: "Background: graphic production, cross media and 3D printing" },
+  es: { title: "Casos destacados", all: "Todos los proyectos", bg: "Trayectoria: producción gráfica, cross media e impresión 3D" },
+}[lang] ?? { title: "Utvalda case", all: "Alla projekt", bg: "Bakgrund" };
 ---
 
 <BaseLayout lang={lang} isHome={true} title={t("home", "title") + " — Nelson Peña"}>
@@ -59,7 +64,7 @@ const TILES = [
     <section class="home-work" aria-labelledby="work-heading">
       <div class="home-work__header">
         <p class="home-work__eyebrow">{t("home", "eyebrow")}</p>
-        <h2 class="home-work__title" id="work-heading">360&#176; Design</h2>
+        <h2 class="home-work__title" id="work-heading">{WORK.title}</h2>
       </div>
       <ul class="home-work__grid" role="list">
         <li class="tile tile--featured js-tile" style={"--tile-accent:" + FEATURED_TILE.accent + ";--delay:0s"}>
@@ -87,6 +92,11 @@ const TILES = [
             </a>
           </li>
         ))}
+      </ul>
+      <!-- Enlaces secundarios: existen, pero con menos peso que los case -->
+      <ul class="home-work__more" role="list">
+        <li><a href={"/" + lang + "/projekter"}>{WORK.all} <span aria-hidden="true">&#8594;</span></a></li>
+        <li><a href={"/" + lang + "/bakgrund"}>{WORK.bg} <span aria-hidden="true">&#8594;</span></a></li>
       </ul>
     </section>
 

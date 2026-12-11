@@ -16,8 +16,10 @@ const OAK_IMGS = ["/images/oak_1.webp", "/images/oak_2.webp", "/images/oak_3.web
 const PROJECT_IMAGES  = ["/images/oak.webp", "/images/solenia.webp", "/images/magasin.webp"];
 const PROJECT_COLORS  = ["#90a590", "#ffa205", "#00a6b4"];
 const PROJECT_IDS     = ["oak", "ehandel", "magasin"];
+// Solo UX/UI y frontend aquí; Tidningsmagasin vive en /bakgrund
+const UX_PROJECT_COUNT = 2;
 const PROJECT_LINKS   = [
-  [{ url: "/OAK-UX.pdf", external: false }, { url: "/OAK-UI.pdf", external: false }, { url: "/projekter/oak-case", external: false, internal: true }, { url: "/uxuidesign/1", external: false, internal: true }],
+  [{ url: "/OAK-UX.pdf", external: false }, { url: "/OAK-UI.pdf", external: false }, { url: "/projekter/oak-case", external: false, internal: true }, { url: "/projekter/oak-demo", external: false, internal: true }],
   [{ url: "https://solenia.netlify.app/", external: true }, { url: "https://github.com/LordNelson83/Nelson_Portfolio", external: true }],
   [{ url: "/Magasin.pdf", external: false }],
 ];
@@ -76,7 +78,7 @@ export default function ProjekterIsland({ pk, lang }) {
   }, [isAhrPaused]);
 
   return (
-    <main id="main-content" className="pk-page" aria-label="Projekt">
+    <div className="pk-page">
 
       <div className="pk-grain"   aria-hidden="true" />
       <div className="pk-bg-word" aria-hidden="true">Projekt</div>
@@ -212,7 +214,7 @@ export default function ProjekterIsland({ pk, lang }) {
         </section>
 
         {/* 02-04 OAK, Solenia, Magasin */}
-        {pk.projects.map((proj, pi) => {
+        {pk.projects.slice(0, UX_PROJECT_COUNT).map((proj, pi) => {
           const id    = PROJECT_IDS[pi];
           const color = PROJECT_COLORS[pi];
           const image = PROJECT_IMAGES[pi];
@@ -414,7 +416,7 @@ export default function ProjekterIsland({ pk, lang }) {
         />
       )}
 
-    </main>
+    </div>
   );
 }
 

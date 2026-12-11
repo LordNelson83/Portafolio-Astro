@@ -1,12 +1,12 @@
-﻿---
+---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { getLangPaths, useTranslations } from "../../../i18n/utils";
-import ThreeDPrintIsland from "../../../components/ThreeDPrintIsland";
+import ThreeDPrintIsland from "../../../components/bakgrund/ThreeDPrintIsland";
 import "../../../pagesCSS/ThreeDPrint.css";
 
 export function getStaticPaths() {
   const langs = ["sv", "en", "es"];
-  return langs.map(lang => ({ params: { lang, id: "1" } }));
+  return langs.map(lang => ({ params: { lang } }));
 }
 
 const { lang } = Astro.params;

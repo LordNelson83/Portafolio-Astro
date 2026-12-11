@@ -73,6 +73,7 @@ const Navbar = ({ lang = "sv", currentPath = "/", isHome = false }) => {
         className={"navbar-links " + (menuOpen ? "navbar-links--open" : "")}
       >
         {[
+          { to: "/" + lang + "/projekter", label: lang === "sv" ? "Projekt" : lang === "en" ? "Projects" : "Proyectos" },
           { to: "/" + lang + "/ommig",    label: lang === "sv" ? "Om mig" : lang === "en" ? "About me" : "Sobre mi" },
           { to: "/" + lang + "/kontakta", label: lang === "sv" ? "Kontakt" : lang === "en" ? "Contact" : "Contacto" },
         ].map(({ to, label }) => (
