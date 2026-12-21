@@ -56,9 +56,13 @@ const total = steps.length;
     <ol class="pn-cards__list">
       {steps.map((s) => (
         <li>
-          <a class="pn-card" href={`#${s.id}`} data-pn-link={s.id}>
-            <span class="pn-card__num">{s.num}</span>
-            <span class="pn-card__title">{s.title}</span>
+          <a
+            class="pn-card"
+            href={`#${s.id}`}
+            data-pn-card={s.id}
+          >
+            <span class="pn-card__num">{s.num}</span>{" "}
+            <span class="pn-card__title">{s.title}</span>{" "}
             <span class="pn-card__q">{s.question}</span>
           </a>
         </li>
@@ -160,7 +164,7 @@ const total = steps.length;
   .pn-card:hover {
     border-color: var(--color-border-card-hover);
   }
-  .pn-card[aria-current="step"] {
+  .pn-card[data-active] {
     border: var(--border-thick) solid var(--color-border-accent);
   }
   /* Figma (Processkort): "01" + "Möjlighet" en DM Sans Medium 16 px teal; pregunta 14 px */
@@ -172,7 +176,7 @@ const total = steps.length;
     line-height: 1.3;
     color: var(--color-text-link);
   }
-  .pn-card[aria-current="step"] :is(.pn-card__num, .pn-card__title) {
+  .pn-card[data-active] :is(.pn-card__num, .pn-card__title) {
     color: var(--color-text-accent);
   }
   .pn-card__title {
@@ -446,7 +450,10 @@ const total = steps.length;
     ro.observe(bar);
 
     // ── Mostrar la barra solo cuando las tarjetas ya no se ven ──
+    let isHidden: boolean | null = null;
     const setHidden = (hidden: boolean) => {
+      if (hidden === isHidden) return; // sin cambios: no tocar el DOM (evita que NVDA recalcule)
+      isHidden = hidden;
       if (hidden) {
         close(false);
         bar.setAttribute("data-hidden", "");
@@ -475,11 +482,18 @@ const total = steps.length;
     checkCards();
 
     // ── Paso actual: el que cruza una franja en el centro de la pantalla ──
+    const cardLinks = [...root.querySelectorAll<HTMLAnchorElement>("[data-pn-card]")];
+    let currentId: string | null = null;
     const setCurrent = (id: string | null) => {
+      if (id === currentId) return;
+      currentId = id;
+      // aria-current solo en la barra (es la navegación "donde estoy");
+      // las tarjetas solo cambian de aspecto
       links.forEach((a) => {
         if (a.dataset.pnLink === id) a.setAttribute("aria-current", "step");
         else a.removeAttribute("aria-current");
       });
+      cardLinks.forEach((a) => a.toggleAttribute("data-active", a.dataset.pnCard === id));
       const index = id ? ids.indexOf(id) : -1;
       segs.forEach((s, i) => s.toggleAttribute("data-done", i <= index));
       if (index >= 0) {
@@ -521,11 +535,11 @@ const total = steps.length;
     });
 
     // ── Al elegir un paso: cerrar menú y llevar el foco al título del paso ──
-    links.forEach((a) =>
+    [...links, ...cardLinks].forEach((a) =>
       a.addEventListener("click", () => {
         close(false);
         measure(); // la barra se ha encogido: actualiza scroll-padding antes del salto
-        const target = document.getElementById(a.dataset.pnLink!);
+        const target = document.getElementById((a.dataset.pnLink ?? a.dataset.pnCard)!);
         const heading = target?.querySelector<HTMLElement>("h2, h3");
         if (heading) {
           heading.setAttribute("tabindex", "-1");

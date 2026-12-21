@@ -47,7 +47,8 @@ const large = zoom
 const uid = `fig-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
-<figure class="fig" data-fig>
+<div class="fig" data-fig>
+<figure class="fig__figure">
   <div class="fig__frame">
     <Image
       src={src}
@@ -62,27 +63,25 @@ const uid = `fig-${Math.random().toString(36).slice(2, 8)}`;
     <slot name="overlay" />
   </div>
 
-  {(caption || zoom) && (
-    <figcaption class="fig__caption">
-      {caption && <span id={`${uid}-cap`}>{caption}</span>}
-      {zoom && (
-        <button
-          type="button"
-          class="fig__open"
-          aria-haspopup="dialog"
-          aria-describedby={caption ? `${uid}-cap` : undefined}
-          data-fig-open
-          hidden
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.5" />
-          </svg>
-          {t.open}
-        </button>
-      )}
-    </figcaption>
+  <!-- El pie de foto solo lleva texto: si incluyera el botón, el lector de pantalla
+       nombraría la figura "Visa större bild" (error que encontramos con NVDA). -->
+  {caption && <figcaption class="fig__caption" id={`${uid}-cap`}>{caption}</figcaption>}
+</figure>
+  {zoom && (
+    <button
+      type="button"
+      class="fig__open"
+      aria-haspopup="dialog"
+      aria-describedby={caption ? `${uid}-cap` : undefined}
+      data-fig-open
+      hidden
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      {t.open}
+    </button>
   )}
-
   {zoom && large && (
     <dialog class="fig__dialog" aria-label={caption ? `${t.dialog}: ${caption}` : t.dialog} data-fig-dialog>
       <div class="fig__bar">
@@ -108,7 +107,7 @@ const uid = `fig-${Math.random().toString(36).slice(2, 8)}`;
       </div>
     </dialog>
   )}
-</figure>
+</div>
 
 <style>
   .fig {
@@ -126,12 +125,14 @@ const uid = `fig-${Math.random().toString(36).slice(2, 8)}`;
     height: auto;
   }
 
+  .fig__figure {
+    margin: 0;
+  }
+  .fig__open {
+    margin-top: var(--space-3);
+  }
   .fig__caption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-6);
+    max-width: 60ch;
     margin-top: var(--space-3);
     font-size: var(--text-card);
     line-height: var(--leading-body);

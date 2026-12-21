@@ -6,8 +6,12 @@
  *
  * Reglas de este archivo:
  *  - Si cambias un texto en Figma, cámbialo aquí también (o al revés).
- *  - Los textos alternativos (alt) marcados "A CONFIRMAR" son borradores:
- *    revísalos contra la sección 5 de tu documento de accesibilidad.
+ *  - Textos alternativos (alt), WCAG 1.1.1:
+ *    · Describen la información que la imagen aporta al caso, no la imagen en sí
+ *      (nunca "Bild av…": el lector ya anuncia que es una imagen).
+ *    · No repiten el pie de foto ni el texto de al lado.
+ *    · Imágenes decorativas → alt="" (el fondo del hero).
+ *    · Si se oculta información (nombres), se dice: quien no ve la imagen también debe saberlo.
  *  - `\n` = salto de línea forzado en titulares grandes (como en Figma).
  */
 
@@ -36,7 +40,7 @@ export const sv = {
     ],
     image: {
       src: "byraanalys-problem-excel",
-      alt: "A CONFIRMAR: Foto av ett Excel-ark för månadsbokslut med färgkodade celler och manuella markeringar. Kund- och personnamn är suddade.",
+      alt: "Excel-ark för månadsbokslut med många kolumner, färgmarkerade celler och manuella anteckningar. Kund- och personnamn är suddade.",
     },
   },
 
@@ -183,7 +187,7 @@ export const sv = {
     ],
     image: {
       src: "byraanalys-vpc-maj",
-      alt: "A CONFIRMAR: Value Proposition Canvas från maj 2026. Till vänster fördelar, smärtstillande medel och upplevelse före och efter; till höger byråledarens önskemål, rädslor och behov. Namn i källhänvisningarna är dolda.",
+      alt: "Value Proposition Canvas. Till höger byråledarens önskemål, rädslor och behov; till vänster Byråanalys fördelar, smärtstillande funktioner och upplevelsen före och efter. Namn i källhänvisningarna är dolda.",
       caption: "Value Proposition Canvas · Maj 2026 · ”Efter”-siffrorna är en vision, inte ett resultat · Namn dolda",
     },
     statement: {
@@ -202,12 +206,12 @@ export const sv = {
       {
         label: "Iteration 1 · Struktur",
         src: "byraanalys-lofi-iteration-1",
-        alt: "A CONFIRMAR: Lo-fi wireframe med rubriken AHR-Motor, en hälsning till byråledaren, filterknappar och tre tomma platshållare för innehåll.",
+        alt: "Lo-fi wireframe av översikten med rubriken AHR-Motor, en hälsning till byråledaren, filterknappar och tre tomma innehållsytor.",
       },
       {
         label: "Iteration 2 · Allt på en gång",
         src: "byraanalys-lofi-iteration-2",
-        alt: "A CONFIRMAR: Lo-fi wireframe där medarbetaröversikt, lönsamhet per kund och beläggningsprognos visas samtidigt på samma sida.",
+        alt: "Lo-fi wireframe där medarbetaröversikt, lönsamhet per kund och beläggningsprognos trängs på samma sida.",
       },
     ],
     caption: "Lo-fi · April 2026 · Exempeldata",
@@ -233,13 +237,13 @@ export const sv = {
         label: "Kortvy · Överblick",
         text: "Varje kund som ett kort, sorterat efter status.",
         src: "byraanalys-kortvy",
-        alt: "A CONFIRMAR: Hi-fi av Lönsamhet per kund i kortvy. Tolv kundkort i tre rader: förlust med röd triangel, risk med gul romb och lönsam med grön triangel, var och en med marginal, tid mot budget och AHR.",
+        alt: "Lönsamhet per kund i kortvy: tolv kundkort sorterade efter status, förlust, risk och lönsam, var och ett med marginal, tid mot budget och genomsnittligt timarvode.",
       },
       {
         label: "Listvy · Som i Excel",
         text: "Samma data som tabell, för byråledare som tänker i Excel.",
         src: "byraanalys-listvy",
-        alt: "A CONFIRMAR: Hi-fi av Lönsamhet per kund i listvy. Kunderna är grupperade som Förlust, Risk och Lönsam med antal per grupp; riskgruppen är utfälld med marginal, tid och AHR per kund.",
+        alt: "Lönsamhet per kund i listvy: kunderna är grupperade som förlust, risk och lönsam med antal per grupp. Gruppen Risk är utfälld och visar marginal, tid mot budget och genomsnittligt timarvode för fyra kunder.",
       },
     ],
     fix: {
@@ -257,14 +261,14 @@ export const sv = {
     overview: {
       label: "A · Överblicken · Designmål, ej uppmätt ännu",
       src: "byraanalys-oversikt",
-      alt: "A CONFIRMAR: Hi-fi av Byråanalys översikt i Fortnox. En banner meddelar att fyra kunder har negativ marginal. Kort visar veckans lönsamhet, beläggning och genomsnittligt timarvode, marginal per status och två linjediagram för de senaste sex veckorna.",
+      alt: "Byråanalys översikt i Fortnox: en banner om fyra kunder med negativ marginal, veckans lönsamhet och beläggning, antal kunder per marginalstatus och två diagram över marginal och arbetsbelastning de senaste sex veckorna.",
       caption: "Hi-fi · Byråanalys översikt · Exempeldata",
     },
     flow: {
       label: "B · Flödet · Från förlust till åtgärd",
       title: "Byråledaren ser förlusten, öppnar uppdraget och fördelar det som återstår innan det blir en förlust.",
       src: "byraanalys-flode-sidopanel",
-      alt: "A CONFIRMAR: Hi-fi av listvyn med en sidopanel öppen till höger för uppdraget Deklaration, med bevakningar, kommentarer och knapparna Stäng och Godkänn. Personnamn är dolda.",
+      alt: "Listvyn med en sidopanel öppen för uppdraget Deklaration: bevakningar, en kommentar, status för fakturering och knapparna Stäng och Godkänn. Personnamn är dolda.",
       caption: "Hi-fi · Exempeldata · Namn dolda",
       // Posición de los marcadores en % de la imagen (MarkerImage)
       markers: [
@@ -284,7 +288,7 @@ export const sv = {
         { value: "3", text: "felvägar: tomt läge, partiell data, API-fel" },
       ],
       src: "byraanalys-happy-flow",
-      alt: "A CONFIRMAR: Översikt av happy flow i FigJam med grupper för aktivering, dashboard, lönsamhet per kund, tomt läge och partiell data, kopplade med pilar och post-it-lappar.",
+      alt: "Översikt av systemflödet i FigJam: grupper för aktivering, dashboard, lönsamhet per kund, tomt läge och partiell data, kopplade med pilar och anteckningar.",
       caption: "Happy flow i FigJam · Översikt av omfattningen, inte avsedd att läsas i detalj",
     },
   },
