@@ -17,7 +17,13 @@
   --mint-200:   #B8E0E1; /* etiquetas en DM Mono */
 
   /* ===== 2. SEMÁNTICOS: para qué se usa cada color ===== */
-  --color-bg:                var(--navy-900);
+  --color-bg:                var(--navy-900);   /* superficies: barra fija, paneles */
+  --color-bg-page:           #0A1012;           /* fondo de página (Figma: cuadrícula al 35 % sobre oscuro) */
+  --color-bar:               rgb(21 36 59 / 0.96);   /* barra fija del proceso (Figma: #15243B al 96 %) */
+  --color-border-bar:        rgb(0 180 200 / 0.35);  /* línea inferior de la barra */
+  --color-rule:              rgb(255 112 34 / 0.5);  /* separadores entre secciones */
+  --color-text-muted:        rgb(248 251 238 / 0.75);/* textos secundarios de la barra */
+  --color-quote-mark:        rgb(255 112 34 / 0.3);  /* comillas decorativas */
   --color-text:              var(--cream-50);
   --color-text-label:        var(--mint-200);
   --color-text-accent:       var(--orange-300);
@@ -51,6 +57,9 @@
   --text-card:      clamp(1rem,      0.954rem + 0.190vw, 1.125rem);  /* 16 → 18  */
   --text-label:     0.75rem;                                         /* 12, fijo */
 
+  --weight-display: 700;  /* Fraunces Bold en todos los titulares de Figma */
+  --weight-mono:    500;  /* DM Mono Medium */
+  --weight-medium:  500;  /* DM Sans Medium */
   --leading-tight: 1.1;   /* titulares Fraunces */
   --leading-body:  1.5;   /* cuerpo (WCAG 1.4.12 pide poder llegar a 1,5) */
   --tracking-label: 0.08em; /* etiquetas en mayúsculas */

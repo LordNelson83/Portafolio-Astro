@@ -58,6 +58,8 @@ const uid = `fig-${Math.random().toString(36).slice(2, 8)}`;
       fetchpriority={eager ? "high" : "auto"}
       class="fig__img"
     />
+    <!-- Capa opcional encima de la imagen (p. ej. marcadores de MarkerImage) -->
+    <slot name="overlay" />
   </div>
 
   {(caption || zoom) && (
@@ -113,6 +115,7 @@ const uid = `fig-${Math.random().toString(36).slice(2, 8)}`;
     margin-block: var(--space-8);
   }
   .fig__frame {
+    position: relative;
     overflow: hidden;
     border-radius: var(--radius-lg);
     border: var(--border-thin) solid var(--color-border-card);

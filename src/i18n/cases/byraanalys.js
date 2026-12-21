@@ -264,7 +264,7 @@ export const sv = {
       label: "B · Flödet · Från förlust till åtgärd",
       title: "Byråledaren ser förlusten, öppnar uppdraget och fördelar det som återstår innan det blir en förlust.",
       src: "byraanalys-flode-sidopanel",
-      alt: "A CONFIRMAR: Hi-fi av listvyn med en sidopanel öppen till höger för ett uppdrag med förlust. Siffrorna 1, 2 och 3 markerar stegen i flödet.",
+      alt: "A CONFIRMAR: Hi-fi av listvyn med en sidopanel öppen till höger för uppdraget Deklaration, med bevakningar, kommentarer och knapparna Stäng och Godkänn. Personnamn är dolda.",
       caption: "Hi-fi · Exempeldata · Namn dolda",
       // Posición de los marcadores en % de la imagen (MarkerImage)
       markers: [
@@ -325,8 +325,8 @@ export const sv = {
     title: "Nästa",
     items: [
       { tag: "UX/UI Design", title: "OAK", sub: "Gymplanerare Hi-Fi Prototyp", href: "projekter/oak-case", cta: "Läs mer →" },
-      // A CONFIRMAR: en Figma aparece "EasyPractice · Tillgänglighetsanalys", pero aún no existe esa página en Astro.
-      { tag: "UX + WCAG", title: "EasyPractice", sub: "Tillgänglighetsanalys", href: null, cta: "Läs mer →" },
+      // EasyPractice (UX + WCAG) vuelve cuando exista el bloque de accesibilidad y haya permiso de la empresa.
+      { tag: "Frontend · React", title: "Solenia", sub: "E-handelsprojekt", href: "projekter#ehandel", cta: "Läs mer →" },
     ],
   },
 };

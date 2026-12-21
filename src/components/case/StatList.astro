@@ -1,0 +1,64 @@
+---
+/**
+ * StatList — cifras grandes con su explicación ("6 · Intervjuer med…").
+ *
+ * Es una lista normal (<ul>): el lector de pantalla lee "6, Intervjuer med 7
+ * byråägare…" como una frase. El tamaño grande es solo visual.
+ *
+ * Props
+ *   items: [{ value, text }]
+ *   size:  "lg" (por defecto, para la escala del problema) | "md" (bloques secundarios)
+ *   label: etiqueta accesible de la lista (opcional)
+ */
+interface Props {
+  items: { value: string; text: string }[];
+  size?: "lg" | "md";
+  label?: string;
+}
+const { items, size = "lg", label } = Astro.props;
+---
+
+<ul class:list={["stats", `stats--${size}`]} role="list" aria-label={label}>
+  {items.map((it) => (
+    <li class="stats__item">
+      <span class="stats__value">{it.value}</span>
+      <span class="stats__text">{it.text}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .stats {
+    list-style: none;
+    display: grid;
+    gap: var(--space-8);
+  }
+  @media (min-width: 40em) {
+    .stats {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+  }
+  .stats__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: var(--border-thin) solid var(--color-border-card);
+  }
+  .stats__value {
+    font-family: var(--font-display);
+    line-height: 1;
+    color: var(--color-heading-accent);
+  }
+  .stats--lg .stats__value {
+    font-size: var(--text-stat);
+  }
+  .stats--md .stats__value {
+    font-size: var(--text-h2);
+  }
+  .stats__text {
+    font-size: var(--text-card);
+    line-height: var(--leading-body);
+    max-width: 28ch;
+  }
+</style>

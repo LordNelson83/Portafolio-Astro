@@ -1,0 +1,133 @@
+---
+/**
+ * MarkerImage — imagen con marcadores numerados + la explicación en texto.
+ *
+ * Decisión de accesibilidad:
+ *  - La información vive en la lista <ol> (texto real), no en la imagen.
+ *  - Los números sobre la imagen son una ayuda visual: aria-hidden,
+ *    porque el lector de pantalla ya recibe 1-2-3 en la lista (no duplicar).
+ *  - Las posiciones van en % para que sigan en su sitio a cualquier ancho.
+ *  - Usa Figure, así que hereda "Visa större bild".
+ *
+ * Props
+ *   src, alt, caption, zoom  → como Figure
+ *   markers: [{ n, x, y, title, text }]   (x / y en % de la imagen)
+ */
+import type { ImageMetadata } from "astro";
+import Figure from "./Figure.astro";
+
+interface Marker {
+  n: number;
+  x: number;
+  y: number;
+  title: string;
+  text: string;
+}
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  zoom?: boolean;
+  markers: Marker[];
+}
+
+const { src, alt, caption, zoom = true, markers } = Astro.props;
+---
+
+<div class="mk">
+  <Figure src={src} alt={alt} caption={caption} zoom={zoom}>
+    <div class="mk__layer" slot="overlay" aria-hidden="true">
+      {markers.map((m) => (
+        <span class="mk__dot" style={`left:${m.x}%;top:${m.y}%`}>{m.n}</span>
+      ))}
+    </div>
+  </Figure>
+
+  <ol class="mk__list" role="list">
+    {markers.map((m) => (
+      <li class="mk__item">
+        <span class="mk__num" aria-hidden="true">{m.n}</span>
+        <div>
+          <p class="mk__title"><span class="visually-hidden">Steg {m.n}: </span>{m.title}</p>
+          <p class="mk__text">{m.text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .mk__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .mk__dot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    /* El tamaño crece con el ancho de la imagen, con mínimo legible */
+    width: clamp(1.5rem, 3.2cqw, 2.75rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--orange-500);
+    color: var(--navy-900);
+    border: 2px solid var(--cream-50);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: clamp(0.75rem, 1.6cqw, 1.125rem);
+  }
+  /* cqw = % del ancho del contenedor (la imagen), no de la pantalla */
+  .mk :global(.fig__frame) {
+    container-type: inline-size;
+  }
+
+  .mk__list {
+    list-style: none;
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+  }
+  @media (min-width: 48em) {
+    .mk__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .mk__item {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+  .mk__num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--orange-500);
+    color: var(--navy-900);
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .mk__title {
+    font-weight: 600;
+    font-size: var(--text-card);
+  }
+  .mk__text {
+    font-size: var(--text-card);
+    line-height: var(--leading-body);
+    margin-top: var(--space-1);
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

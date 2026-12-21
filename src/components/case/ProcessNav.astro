@@ -27,6 +27,8 @@ interface Step {
 
 interface Props {
   steps: Step[];
+  /** Texto a la izquierda de la barra en escritorio (Figma: "BYRÅANALYS · PROCESSEN") */
+  barTitle?: string;
   labels?: {
     cardsNav?: string;
     barNav?: string;
@@ -36,7 +38,7 @@ interface Props {
   };
 }
 
-const { steps, labels = {} } = Astro.props;
+const { steps, barTitle, labels = {} } = Astro.props;
 const t = {
   cardsNav: "Processen i fem steg",
   barNav: "Processteg",
@@ -55,7 +57,7 @@ const total = steps.length;
       {steps.map((s) => (
         <li>
           <a class="pn-card" href={`#${s.id}`} data-pn-link={s.id}>
-            <span class="pn-card__num">{t.step} {s.num}</span>
+            <span class="pn-card__num">{s.num}</span>
             <span class="pn-card__title">{s.title}</span>
             <span class="pn-card__q">{s.question}</span>
           </a>
@@ -67,6 +69,8 @@ const total = steps.length;
   <!-- 2. Barra fija -->
   <nav class="pn-bar" aria-label={t.barNav} data-pn-bar>
     <div class="pn-bar__inner">
+      <!-- Solo en escritorio: título y contador (decorativos; la lista ya marca el paso con aria-current) -->
+      {barTitle && <p class="pn-bar__label" aria-hidden="true">{barTitle}</p>}
       <!-- Solo en móvil (el CSS lo oculta en escritorio) -->
       <button
         class="pn-bar__toggle"
@@ -77,7 +81,7 @@ const total = steps.length;
       >
         <span class="pn-bar__status">
           <span class="pn-bar__count">
-            {t.step} <span data-pn-num>{steps[0].num}</span> {t.of} {String(total).padStart(2, "0")}
+            {t.step} <span data-pn-num>{Number(steps[0].num)}</span> {t.of} {total}
           </span>
           <span class="pn-bar__current" data-pn-title>{steps[0].title}</span>
         </span>
@@ -103,6 +107,9 @@ const total = steps.length;
         ))}
       </ol>
 
+      <p class="pn-bar__desk-count" aria-hidden="true">
+        {t.step} <span data-pn-num>{Number(steps[0].num)}</span> {t.of} {total}
+      </p>
     </div>
   </nav>
 
@@ -156,25 +163,24 @@ const total = steps.length;
   .pn-card[aria-current="step"] {
     border: var(--border-thick) solid var(--color-border-accent);
   }
-  .pn-card__num {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-text-label);
+  /* Figma (Processkort): "01" + "Möjlighet" en DM Sans Medium 16 px teal; pregunta 14 px */
+  .pn-card__num,
+  .pn-card__title {
+    font-family: var(--font-body);
+    font-weight: var(--weight-medium);
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--color-text-link);
   }
-  .pn-card[aria-current="step"] .pn-card__num {
+  .pn-card[aria-current="step"] :is(.pn-card__num, .pn-card__title) {
     color: var(--color-text-accent);
   }
   .pn-card__title {
-    font-family: var(--font-display);
-    font-size: var(--text-h3);
-    line-height: var(--leading-tight);
     overflow-wrap: break-word;
     hyphens: auto; /* necesita lang="sv" en <html> (ya lo tienes) */
   }
   .pn-card__q {
-    font-size: var(--text-card);
+    font-size: 0.875rem;
     line-height: var(--leading-body);
   }
 
@@ -186,9 +192,6 @@ const total = steps.length;
   @media (min-width: 64em) {
     .pn-cards__list {
       grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-    .pn-card__title {
-      font-size: 1.5rem;
     }
   }
 
@@ -309,9 +312,46 @@ const total = steps.length;
   }
 
   /* Escritorio: lista horizontal, sin botón */
+  .pn-bar__label,
+  .pn-bar__desk-count {
+    display: none;
+  }
   @media (min-width: 60em) {
     .pn-bar {
-      top: calc(var(--site-nav-h, 0px) + var(--space-4));
+      top: var(--site-nav-h, 0px);
+      /* De borde a borde aunque esté dentro del contenedor centrado */
+      margin-inline: calc(50% - 50vw);
+      background: var(--color-bar);
+      border: 0;
+      border-bottom: var(--border-thin) solid var(--color-border-bar);
+      border-radius: 0;
+      backdrop-filter: blur(8px);
+    }
+    .pn-bar__inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-6);
+      min-height: 3.75rem;
+      max-width: calc(var(--content-max) + 2 * var(--gutter));
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+    .pn-bar__label,
+    .pn-bar__desk-count {
+      display: block;
+      font-family: var(--font-mono);
+      font-weight: var(--weight-mono);
+      font-size: var(--text-label);
+      letter-spacing: var(--tracking-label);
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+    .pn-bar__desk-count {
+      justify-self: end;
+    }
+    .pn-bar__progress {
+      display: none;
     }
     .pn-bar[data-enhanced] .pn-bar__toggle {
       display: none;
@@ -322,15 +362,34 @@ const total = steps.length;
       gap: var(--space-1);
       border-top: 0;
     }
-    .pn-bar__list li {
-      flex: 1;
-    }
-    .pn-bar__progress {
-      padding: var(--space-3) var(--space-4) 0;
+    .pn-bar__list {
+      padding: 0;
     }
     .pn-bar__link {
-      font-size: 1rem;
-      line-height: 1.3;
+      min-height: 2.75rem;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-weight: var(--weight-mono);
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+    .pn-bar__link:hover {
+      color: var(--color-text);
+      background: none;
+    }
+    .pn-bar__num {
+      font-size: inherit;
+      color: inherit;
+    }
+    /* Paso actual: naranja (Figma) + subrayado, para no depender solo del color (1.4.1) */
+    .pn-bar__link[aria-current="step"],
+    .pn-bar__link[aria-current="step"] .pn-bar__num {
+      color: var(--color-text-accent);
+      background: none;
+    }
+    .pn-bar__link[aria-current="step"] .pn-bar__title {
+      text-decoration: underline;
+      text-underline-offset: 0.35em;
     }
   }
 
@@ -359,7 +418,7 @@ const total = steps.length;
     const bar = root.querySelector<HTMLElement>("[data-pn-bar]")!;
     const cards = root.querySelector<HTMLElement>("[data-pn-cards]")!;
     const toggle = root.querySelector<HTMLButtonElement>("[data-pn-toggle]")!;
-    const numEl = root.querySelector<HTMLElement>("[data-pn-num]")!;
+    const numEls = [...root.querySelectorAll<HTMLElement>("[data-pn-num]")];
     const titleEl = root.querySelector<HTMLElement>("[data-pn-title]")!;
     const links = [...root.querySelectorAll<HTMLAnchorElement>("[data-pn-link]")];
     const segs = [...root.querySelectorAll<HTMLElement>("[data-pn-seg]")];
@@ -425,7 +484,8 @@ const total = steps.length;
       segs.forEach((s, i) => s.toggleAttribute("data-done", i <= index));
       if (index >= 0) {
         const link = barLinks[index];
-        numEl.textContent = link.querySelector(".pn-bar__num")!.textContent;
+        const n = String(Number(link.querySelector(".pn-bar__num")!.textContent));
+        numEls.forEach((el) => (el.textContent = n));
         titleEl.textContent = link.querySelector(".pn-bar__title")!.textContent;
       }
     };
