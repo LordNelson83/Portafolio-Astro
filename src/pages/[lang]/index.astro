@@ -44,9 +44,9 @@ const copy = {
       text: "Lönsamhet per kund för redovisningsbyråer. Sex djupintervjuer, en assumption map som testades med utvecklarna och en expertgranskning som ändrade designen.",
       imgAlt: "Byråanalys översikt i Fortnox med lönsamhet, beläggning och marginal per status.",
     },
+    // Solenia (frontend) vuelve cuando se recupere con una API nueva.
     cases: [
       { meta: "02 · Chas Academy", title: "Gymplanerare · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
-      { meta: "03 · Chas Academy", title: "E-handel · Solenia", text: "Frontend · React · API", href: "https://solenia.netlify.app/" },
     ],
   },
   en: {
@@ -72,9 +72,9 @@ const copy = {
       text: "Profitability per client for accounting agencies. Six in-depth interviews, an assumption map tested with the developers and an expert review that changed the design.",
       imgAlt: "Byråanalys overview in Fortnox with profitability, utilisation and margin per status.",
     },
+    // Solenia (frontend) vuelve cuando se recupere con una API nueva.
     cases: [
       { meta: "02 · Chas Academy", title: "Gym planner · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
-      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "https://solenia.netlify.app/" },
     ],
   },
   es: {
@@ -100,9 +100,9 @@ const copy = {
       text: "Rentabilidad por cliente para gestorías. Seis entrevistas en profundidad, un mapa de supuestos validado con los desarrolladores y una revisión experta que cambió el diseño.",
       imgAlt: "Vista general de Byråanalys en Fortnox con rentabilidad, ocupación y margen por estado.",
     },
+    // Solenia (frontend) vuelve cuando se recupere con una API nueva.
     cases: [
       { meta: "02 · Chas Academy", title: "Planificador de gimnasios · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
-      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "https://solenia.netlify.app/" },
     ],
   },
 };
@@ -343,7 +343,7 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
     margin-top: var(--space-6);
   }
   @media (min-width: 40em) {
-    .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cases { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
   }
   .case-card {
     display: flex;

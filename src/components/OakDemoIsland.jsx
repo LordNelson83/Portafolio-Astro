@@ -86,11 +86,6 @@ export default function UxUiDesignIsland({ ux, lang }) {
                   </p>
                 ))}
                 <span className="profil-section__tag">{sec.tag}</span>
-                {i === 1 && (
-                  <a href="https://solenia.netlify.app/" className="profil-section__link">
-                    {soleniaLabel} →
-                  </a>
-                )}
               </div>
             </article>
 
