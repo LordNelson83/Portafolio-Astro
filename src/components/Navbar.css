@@ -370,4 +370,5 @@
 .has-overlay-nav > :first-child:not(astro-island),
 .has-overlay-nav > astro-island:first-child > :first-child {
   border-top: var(--nav-h, 5rem) solid transparent;
+  background-origin: border-box; /* los fondos empiezan bajo el menú, sin corte */
 }

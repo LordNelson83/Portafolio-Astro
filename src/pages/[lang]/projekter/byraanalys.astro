@@ -471,7 +471,9 @@ const { opportunity: o, risk: r, principle: p, lofi: l, review: rv, solution: s,
   .hero {
     position: relative;
     isolation: isolate;
-    padding-block: clamp(3rem, 1.5rem + 5vw, 7.5rem) var(--space-12);
+    /* Sube bajo el menú transparente para que la imagen de fondo llegue hasta arriba */
+    margin-top: calc(-1 * var(--nav-h, 5rem));
+    padding-block: calc(var(--nav-h, 5rem) + clamp(3rem, 1.5rem + 5vw, 7.5rem)) var(--space-12);
     overflow: hidden;
   }
   .hero__bg {

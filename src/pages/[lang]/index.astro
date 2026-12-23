@@ -1,136 +1,384 @@
 ﻿---
+/**
+ * Portada — sistema nuevo (dic 2026).
+ * Oscura y minimalista, como el hero "01 — Hero" de Figma, con el lenguaje
+ * de Byråanalys (tokens, Fraunces / DM Sans / DM Mono).
+ *
+ * Regla de contenido: cada frase de la portada tiene que poder demostrarse
+ * en un case. Nada de promesas que el portfolio no respalde.
+ */
+import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getLangPaths, useTranslations } from "../../i18n/utils";
-import "../../pagesCSS/Home.css";
+import { getLangPaths } from "../../i18n/utils";
+import oversikt from "../../assets/byraanalys/byraanalys-oversikt.png";
 
 export function getStaticPaths() {
   return getLangPaths();
 }
 
 const { lang } = Astro.params;
-const t = useTranslations(lang);
+const L = (p: string) => `/${lang}/${p}`;
 
-const FEATURED_TILE = {
-  num: "01",
-  label: "Byråanalys",
-  sub: "Fortnox · UX Research · Hi-Fi Prototyp",
-  tag: "Examensarbete 2025–2026",
-  path: "/" + lang + "/projekter/byraanalys",
-  accent: "#00a6b4",
+// Fase 1: sueco revisado. en/es: borradores para revisar en la fase 2.
+const copy = {
+  sv: {
+    title: "Nelson Peña — UX/Product Designer",
+    description: "UX/Product Designer i Stockholm med fokus på tillgänglighet. Examensarbete på Fortnox: Byråanalys.",
+    eyebrow: "Portfölj · UX/Product Design · Stockholm",
+    headline: "UX-design som börjar med research och slutar i tillgängliga gränssnitt.",
+    body: "Jag är UX/Product Designer med fokus på tillgänglighet. I mitt examensarbete på Fortnox intervjuade jag sju byråägare och byråledare, testade den största risken med utvecklarna innan något designades i hi-fi och lät fem designers granska lösningen. Varje beslut finns dokumenterat i caset.",
+    cta: "Se projekten",
+    cv: "Ladda ner CV (PDF)",
+    photoAlt: "Nelson Peña",
+    workLabel: "Utvalda case",
+    workTitle: "Projekt",
+    read: "Läs caset",
+    all: "Alla projekt",
+    bg: "Bakgrund: grafisk produktion, cross media och 3D-print",
+    contactTitle: "Söker min första roll som UX/Product Designer.",
+    contactBtn: "Kontakta mig",
+    featured: {
+      meta: "01 · Examensarbete · Fortnox · 2025–2026",
+      title: "Byråanalys",
+      text: "Lönsamhet per kund för redovisningsbyråer. Sex djupintervjuer, en assumption map som testades med utvecklarna och en expertgranskning som ändrade designen.",
+      imgAlt: "Byråanalys översikt i Fortnox med lönsamhet, beläggning och marginal per status.",
+    },
+    cases: [
+      { meta: "02 · Chas Academy", title: "Gymplanerare · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
+      { meta: "03 · Chas Academy", title: "E-handel · Solenia", text: "Frontend · React · API", href: "projekter#ehandel" },
+    ],
+  },
+  en: {
+    title: "Nelson Peña — UX/Product Designer",
+    description: "UX/Product Designer in Stockholm focused on accessibility. Degree project at Fortnox: Byråanalys.",
+    eyebrow: "Portfolio · UX/Product Design · Stockholm",
+    headline: "UX design that starts with research and ends in accessible interfaces.",
+    body: "I'm a UX/Product Designer focused on accessibility. In my degree project at Fortnox I interviewed seven agency owners and managers, tested the biggest risk with the developers before anything was designed in hi-fi, and had five designers review the solution. Every decision is documented in the case.",
+    cta: "See the projects",
+    cv: "Download CV (PDF)",
+    photoAlt: "Nelson Peña",
+    workLabel: "Selected cases",
+    workTitle: "Projects",
+    read: "Read the case",
+    all: "All projects",
+    bg: "Background: graphic production, cross media and 3D printing",
+    contactTitle: "Looking for my first role as a UX/Product Designer.",
+    contactBtn: "Contact me",
+    featured: {
+      meta: "01 · Degree project · Fortnox · 2025–2026",
+      title: "Byråanalys",
+      text: "Profitability per client for accounting agencies. Six in-depth interviews, an assumption map tested with the developers and an expert review that changed the design.",
+      imgAlt: "Byråanalys overview in Fortnox with profitability, utilisation and margin per status.",
+    },
+    cases: [
+      { meta: "02 · Chas Academy", title: "Gym planner · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
+      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "projekter#ehandel" },
+    ],
+  },
+  es: {
+    title: "Nelson Peña — UX/Product Designer",
+    description: "UX/Product Designer en Estocolmo con foco en accesibilidad. Proyecto de fin de estudios en Fortnox: Byråanalys.",
+    eyebrow: "Portfolio · UX/Product Design · Estocolmo",
+    headline: "Diseño UX que empieza con investigación y termina en interfaces accesibles.",
+    body: "Soy UX/Product Designer con foco en accesibilidad. En mi proyecto de fin de estudios en Fortnox entrevisté a siete responsables de gestorías, validé el mayor riesgo con los desarrolladores antes de diseñar en alta fidelidad y cinco diseñadores revisaron la solución. Cada decisión está documentada en el caso.",
+    cta: "Ver los proyectos",
+    cv: "Descargar CV (PDF)",
+    photoAlt: "Nelson Peña",
+    workLabel: "Casos destacados",
+    workTitle: "Proyectos",
+    read: "Leer el caso",
+    all: "Todos los proyectos",
+    bg: "Trayectoria: producción gráfica, cross media e impresión 3D",
+    contactTitle: "Busco mi primer puesto como UX/Product Designer.",
+    contactBtn: "Contactar",
+    featured: {
+      meta: "01 · Proyecto de fin de estudios · Fortnox · 2025–2026",
+      title: "Byråanalys",
+      text: "Rentabilidad por cliente para gestorías. Seis entrevistas en profundidad, un mapa de supuestos validado con los desarrolladores y una revisión experta que cambió el diseño.",
+      imgAlt: "Vista general de Byråanalys en Fortnox con rentabilidad, ocupación y margen por estado.",
+    },
+    cases: [
+      { meta: "02 · Chas Academy", title: "Planificador de gimnasios · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
+      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "projekter#ehandel" },
+    ],
+  },
 };
-
-// Solo case de UX/producto en la portada. El resto vive en /bakgrund.
-const TILES = [
-  { num:"02", label:"Gymplanerare · OAK", sub:"UX Research · Personas · Hi-Fi", path:"/" + lang + "/projekter/oak-case", accent:"#ffffff" },
-  { num:"03", label:"E-handel · Solenia", sub:"Frontend · React · API",          path:"/" + lang + "/projekter#ehandel",  accent:"#ffa205" },
-];
-
-const WORK = {
-  sv: { title: "Utvalda case",     all: "Alla projekt",   bg: "Bakgrund: grafisk produktion, cross media och 3D-print" },
-  en: { title: "Selected cases",   all: "All projects",   bg: "Background: graphic production, cross media and 3D printing" },
-  es: { title: "Casos destacados", all: "Todos los proyectos", bg: "Trayectoria: producción gráfica, cross media e impresión 3D" },
-}[lang] ?? { title: "Utvalda case", all: "Alla projekt", bg: "Bakgrund" };
+const c = copy[lang as keyof typeof copy] ?? copy.sv;
+const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", es: "/Nelson_Pena_CV_Español.pdf" }[lang as "sv" | "en" | "es"] ?? "/CV_Nelson_Pena.pdf";
 ---
 
-<BaseLayout lang={lang} isHome={true} title={t("home", "title") + " — Nelson Peña"}>
-  <div class="home-page">
+<BaseLayout lang={lang} isHome={false} title={c.title} description={c.description}>
+  <div class="home">
+    <!-- ═══ HERO ═══ -->
+    <header class="wrap hero">
+      <div class="hero__text">
+        <p class="label">{c.eyebrow}</p>
+        <h1 class="hero__title">{c.headline}</h1>
+        <p class="hero__body">{c.body}</p>
+        <div class="hero__actions">
+          <a class="btn" href="#projekt">{c.cta} <span aria-hidden="true">↓</span></a>
+          <a class="link" href={cvFile} download>{c.cv}</a>
+        </div>
+      </div>
+      <img class="hero__photo" src="/images/me.webp" alt={c.photoAlt} width="408" height="612" />
+    </header>
 
-    <section class="home-hero" id="hero-section" aria-label="Hero - Nelson Peña">
-      <img class="hero-photo" src="/images/me.webp" alt="Nelson Peña, Product and UX/UI Designer" />
-      <div class="hero-overlay" aria-hidden="true" />
-      <div class="hero-grain"   aria-hidden="true" />
-      <span class="hero-index" aria-hidden="true">2026</span>
-      <p class="hero-role">Product and UX/UI Designer</p>
-      <div class="hero-content">
-        <h1 class="hero-name">
-          <span class="hero-name__first">Nelson&nbsp;</span>
-          <span class="hero-name__last">Pe&#241;a</span>
-        </h1>
-      </div>
-      <div class="hero-bio">
-        <h2 class="hero-bio__headline">{t("home", "heroHeadline")}</h2>
-        <p class="hero-bio__subtext">{t("home", "heroSubtext")}</p>
-        <span class="hero-bio__tagline">{t("home", "heroTagline")}</span>
-        <a href={"/" + lang + "/projekter/byraanalys"} class="hero-bio__cta">
-          {t("home", "heroCta")} <span aria-hidden="true">→</span>
-        </a>
-      </div>
-      <div class="hero-scroll-hint" aria-hidden="true">
-        <span />
-        <p>Scroll</p>
-      </div>
-    </section>
+    <!-- ═══ CASE ═══ -->
+    <section class="wrap section" id="projekt" aria-labelledby="work-h">
+      <p class="label">{c.workLabel}</p>
+      <h2 id="work-h" class="t-h2">{c.workTitle}</h2>
 
-    <section class="home-work" aria-labelledby="work-heading">
-      <div class="home-work__header">
-        <p class="home-work__eyebrow">{t("home", "eyebrow")}</p>
-        <h2 class="home-work__title" id="work-heading">{WORK.title}</h2>
-      </div>
-      <ul class="home-work__grid" role="list">
-        <li class="tile tile--featured js-tile" style={"--tile-accent:" + FEATURED_TILE.accent + ";--delay:0s"}>
-          <a href={FEATURED_TILE.path} class="tile__link tile__link--featured">
-            <div class="tile__featured-left">
-              <span class="tile__number" aria-hidden="true">{FEATURED_TILE.num}</span>
-              <div class="tile__featured-texts">
-                <span class="tile__label">{FEATURED_TILE.label}</span>
-                <span class="tile__sub">{FEATURED_TILE.sub}</span>
-              </div>
-            </div>
-            <div class="tile__featured-right">
-              <span class="tile__featured-tag">{FEATURED_TILE.tag}</span>
-              <span class="tile__featured-cta">L&#228;s case study</span>
-            </div>
-          </a>
-        </li>
-        {TILES.map((tile, i) => (
-          <li class="tile js-tile" style={"--tile-accent:" + tile.accent + ";--delay:" + ((i + 1) * 0.1) + "s"}>
-            <a href={tile.path} class="tile__link">
-              <span class="tile__number" aria-hidden="true">{tile.num}</span>
-              <span class="tile__label">{tile.label}</span>
-              <span class="tile__sub">{tile.sub}</span>
-              <span class="tile__arrow" aria-hidden="true">&#8594;</span>
+      <a class="featured" href={L("projekter/byraanalys")}>
+        <div class="featured__text">
+          <p class="meta">{c.featured.meta}</p>
+          <h3 class="featured__title">{c.featured.title}</h3>
+          <p>{c.featured.text}</p>
+          <span class="featured__cta">{c.read} <span aria-hidden="true">→</span></span>
+        </div>
+        <Image
+          class="featured__img"
+          src={oversikt}
+          alt={c.featured.imgAlt}
+          widths={[600, 900, 1200]}
+          sizes="(min-width: 64em) 50vw, 100vw"
+        />
+      </a>
+
+      <ul class="cases" role="list">
+        {c.cases.map((k) => (
+          <li>
+            <a class="case-card" href={L(k.href)}>
+              <span class="meta">{k.meta}</span>
+              <span class="case-card__title">{k.title}</span>
+              <span class="case-card__text">{k.text}</span>
             </a>
           </li>
         ))}
       </ul>
-      <!-- Enlaces secundarios: existen, pero con menos peso que los case -->
-      <ul class="home-work__more" role="list">
-        <li><a href={"/" + lang + "/projekter"}>{WORK.all} <span aria-hidden="true">&#8594;</span></a></li>
-        <li><a href={"/" + lang + "/bakgrund"}>{WORK.bg} <span aria-hidden="true">&#8594;</span></a></li>
+
+      <ul class="more" role="list">
+        <li><a class="link" href={L("projekter")}>{c.all} <span aria-hidden="true">→</span></a></li>
+        <li><a class="link link--muted" href={L("bakgrund")}>{c.bg} <span aria-hidden="true">→</span></a></li>
       </ul>
     </section>
 
-    <section class="home-contact" aria-label="Kontakt">
-      <p class="home-contact__text">
-        {t("home", "contact")} <em>{t("home", "contactEm")}</em>
-      </p>
-      <a href={"/" + lang + "/kontakta"} class="home-contact__btn">
-        {t("home", "contactBtn")}
-      </a>
+    <!-- ═══ KONTAKT ═══ -->
+    <section class="wrap section contact" aria-labelledby="contact-h">
+      <h2 id="contact-h" class="contact__title">{c.contactTitle}</h2>
+      <a class="btn" href={L("kontakta")}>{c.contactBtn} <span aria-hidden="true">→</span></a>
     </section>
-
   </div>
 </BaseLayout>
 
-<script>
-  const photo = document.querySelector(".hero-photo");
-  if (photo) {
-    window.addEventListener("scroll", () => {
-      photo.style.transform = "translateY(" + (window.scrollY * 0.25) + "px)";
-    }, { passive: true });
+<style>
+  .home {
+    background-color: var(--color-bg-page);
+    background-image:
+      radial-gradient(60rem 40rem at 90% 0%, rgb(0 180 200 / 0.07), transparent 70%),
+      linear-gradient(rgb(184 224 225 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(184 224 225 / 0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 1.5rem, 4rem 100%;
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    padding-bottom: var(--section-gap);
   }
-  const tiles = document.querySelectorAll(".js-tile");
-  const obs = new IntersectionObserver(
-    (entries) => entries.forEach(e => e.isIntersecting && e.target.classList.add("tile--visible")),
-    { threshold: 0.01, rootMargin: "0px 0px -10% 0px" }
-  );
-  tiles.forEach(el => obs.observe(el));
-  setTimeout(() => tiles.forEach(el => el.classList.add("tile--visible")), 1200);
-</script>
+  .wrap {
+    padding-inline: var(--gutter);
+    max-width: calc(var(--content-max) + 2 * var(--gutter));
+    margin-inline: auto;
+  }
+  .home :is(h1, h2, h3) {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-tight);
+  }
+  .home :is(a, button):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .label,
+  .meta {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-label);
+  }
+  .t-h2 {
+    font-size: var(--text-h2);
+    margin-block: var(--space-2) var(--space-8);
+  }
 
+  /* ── Hero: texto + foto pequeña (mobile-first: foto debajo, pequeña) ── */
+  .hero {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: clamp(3rem, 1.5rem + 5vw, 7.5rem) var(--space-12);
+  }
+  .hero__title {
+    font-size: var(--text-problem);
+    max-width: 18ch;
+    margin-block: var(--space-4) var(--space-6);
+  }
+  .hero__body {
+    max-width: 60ch;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    margin-top: var(--space-8);
+  }
+  .hero__photo {
+    width: min(12rem, 45vw);
+    height: auto;
+    aspect-ratio: 408 / 612;
+    object-fit: cover;
+    border-radius: var(--radius-xl);
+    border: var(--border-thin) solid var(--color-border-card);
+  }
+  @media (min-width: 56em) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-12);
+    }
+    .hero__photo {
+      width: clamp(14rem, 20vw, 18rem);
+    }
+  }
 
+  /* Botón principal (Figma: naranja con texto oscuro) y enlaces */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 3rem;
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-md);
+    background: var(--orange-500);
+    color: var(--navy-900);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .btn:hover {
+    background: var(--orange-300);
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--orange-500);
+    text-underline-offset: 0.3em;
+  }
+  .link--muted {
+    color: var(--color-text-muted);
+    text-decoration-color: currentColor;
+  }
 
+  /* ── Case ── */
+  .section {
+    padding-top: clamp(3rem, 2.4rem + 2.4vw, 4.5rem);
+  }
+  .section::before {
+    content: "";
+    display: block;
+    border-top: var(--border-thin) solid var(--color-rule);
+    margin-bottom: var(--space-6);
+  }
+  .featured {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border: var(--border-thick) solid var(--color-border-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-accent);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .featured:hover {
+    border-color: var(--orange-300);
+  }
+  .featured__title {
+    font-size: var(--text-h2);
+    margin-block: var(--space-2) var(--space-4);
+  }
+  .featured__cta {
+    display: inline-block;
+    margin-top: var(--space-6);
+    color: var(--color-text-accent);
+    font-weight: var(--weight-medium);
+  }
+  .featured__img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+  @media (min-width: 64em) {
+    .featured {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: var(--space-12);
+      padding: var(--space-8);
+    }
+  }
 
+  .cases {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+  @media (min-width: 40em) {
+    .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .case-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-6);
+    border: var(--border-thin) solid var(--color-border-card);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-card);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .case-card:hover {
+    border-color: var(--color-border-card-hover);
+  }
+  .case-card__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--text-h3);
+    line-height: var(--leading-tight);
+  }
+  .case-card__text {
+    font-size: var(--text-card);
+    color: var(--color-text-muted);
+  }
+  .more {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
+    margin-top: var(--space-8);
+  }
 
-
-
+  /* ── Kontakt ── */
+  .contact__title {
+    font-size: var(--text-h2);
+    max-width: 22ch;
+    margin-bottom: var(--space-8);
+  }
+</style>
