@@ -180,11 +180,8 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
 <style>
   .home {
     background-color: var(--color-bg-page);
-    background-image:
-      radial-gradient(60rem 40rem at 90% 0%, rgb(0 180 200 / 0.07), transparent 70%),
-      linear-gradient(rgb(184 224 225 / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(184 224 225 / 0.035) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 1.5rem, 4rem 100%;
+    /* Sin rejilla: el plano del hero ya aporta la textura técnica */
+    background-image: radial-gradient(60rem 40rem at 90% 0%, rgb(0 180 200 / 0.05), transparent 70%);
     color: var(--color-text);
     font-family: var(--font-body);
     font-size: var(--text-body);
@@ -237,6 +234,17 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
     object-position: 70% center;
     opacity: 0.8;
     z-index: -2;
+    /* Móvil: el texto ocupa todo el ancho, así que el plano queda muy tenue */
+    -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.12));
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.12));
+  }
+  /* Escritorio: el plano solo aparece a la derecha (zona de la foto);
+     bajo el texto se desvanece del todo, así ninguna línea clara cruza las letras */
+  @media (min-width: 56em) {
+    .hero__bg {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 45%, #000 78%);
+      mask-image: linear-gradient(90deg, transparent 0%, transparent 45%, #000 78%);
+    }
   }
   /* Velo para que el texto siempre tenga contraste: más denso a la izquierda
      (donde está el texto) y fundido abajo con el fondo de la página */
@@ -247,7 +255,7 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
     z-index: -1;
     background:
       linear-gradient(to top, var(--color-bg-page) 0%, transparent 30%),
-      linear-gradient(90deg, rgb(10 16 18 / 0.7) 0%, rgb(10 16 18 / 0.5) 50%, rgb(10 16 18 / 0.1) 85%);
+      linear-gradient(90deg, rgb(10 16 18 / 0.4) 0%, transparent 60%);
   }
   .hero__inner {
     display: grid;
