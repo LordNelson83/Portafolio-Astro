@@ -281,3 +281,93 @@
 
   .lang-switcher--mobile .lang-name { font-size: 14px; }
 }
+
+/* ══════════════════════════════════════
+   SISTEMA NUEVO (dic 2026) — mismo lenguaje que Byråanalys
+   Transparente sobre la página; al hacer scroll, fondo translúcido
+   con desenfoque para que el texto siempre tenga contraste.
+   ══════════════════════════════════════ */
+.navbar {
+  padding: var(--space-5) var(--gutter);
+  transition: background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+/* Transparente de verdad: el menú no ocupa espacio propio, así que debajo
+   se ve el fondo de cada página (y no el gris del body). Alto = 5rem
+   (20 px + logo 40 px + 20 px). Las páginas reservan ese espacio arriba. */
+.navbar--light {
+  background-color: transparent;
+  box-shadow: none;
+  margin-bottom: calc(-1 * var(--nav-h, 5rem));
+}
+.navbar--scrolled {
+  background-color: rgb(10 16 18 / 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgb(0 180 200 / 0.15);
+}
+.navbar--dark.navbar--scrolled {
+  position: fixed;
+}
+.navbar-logo-img {
+  height: 40px;
+}
+
+/* Enlaces: DM Mono como las etiquetas del caso */
+.nav-link {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-mono);
+  font-size: 0.8125rem;
+  letter-spacing: var(--tracking-label);
+  line-height: 1.4;
+  padding-block: var(--space-2);
+  text-underline-offset: 0.5em;
+}
+.nav-link--dark { color: var(--color-text-muted); }
+.nav-link--dark:hover { color: var(--color-text); }
+/* Página actual: color + subrayado naranja (no depende solo del color, 1.4.1) */
+.nav-link[aria-current="page"] {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--orange-500);
+  text-decoration-thickness: 2px;
+}
+.nav-link:focus-visible,
+.navbar-logo:focus-visible,
+.navbar-burger:focus-visible,
+.lang-switcher:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-sm);
+}
+
+.lang-name { font-family: var(--font-body); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+.lang-current { border-color: rgb(248 251 238 / 0.22); }
+.lang-switcher:hover .lang-current { background: rgb(255 112 34 / 0.1); border-color: rgb(255 112 34 / 0.5); }
+.lang-dropdown { background: var(--color-bg-page); border-color: rgb(0 180 200 / 0.25); border-radius: var(--radius-md); }
+.lang-option:hover { background: var(--color-surface-card); }
+.lang-option--active { background: var(--color-surface-accent); }
+.lang-option--active .lang-name { color: var(--color-text-accent) !important; }
+
+@media (max-width: 640px) {
+  .navbar-links { background-color: var(--color-bg-page); }
+  .navbar-links .nav-link {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text) !important;
+  }
+  .navbar-links .nav-link[aria-current="page"],
+  .navbar-links .nav-link:hover { color: var(--color-text-accent) !important; }
+}
+
+/* Reserva el alto del menú con un borde transparente en el primer bloque de la
+   página: el espacio queda igual que antes, pero se pinta con el fondo de esa
+   página, así el menú se ve transparente sobre cada una. */
+/* Si la página empieza con una isla de React (<astro-island>, que es display: contents),
+   el borde va en el primer elemento de dentro de la isla. */
+.has-overlay-nav > :first-child:not(astro-island),
+.has-overlay-nav > astro-island:first-child > :first-child {
+  border-top: var(--nav-h, 5rem) solid transparent;
+}

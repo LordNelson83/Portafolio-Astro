@@ -38,6 +38,14 @@ const LANGS = [
 const Navbar = ({ lang = "sv", currentPath = "/", isHome = false }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  // Menú transparente; al hacer scroll gana un fondo translúcido para que el texto se lea (1.4.3)
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const currentLang = LANGS.find(l => l.code === lang) || LANGS[0];
   const CurrentFlag = currentLang.Flag;
@@ -56,7 +64,7 @@ const Navbar = ({ lang = "sv", currentPath = "/", isHome = false }) => {
 
   return (
     <nav
-      className={"navbar " + (isHome ? "navbar--dark" : "navbar--light")}
+      className={"navbar " + (isHome ? "navbar--dark" : "navbar--light") + (scrolled ? " navbar--scrolled" : "")}
       aria-label="Huvudnavigation"
     >
       <a href={"/" + lang + "/"} className="navbar-logo" aria-label="Hem - Nelson Peña">
@@ -77,7 +85,12 @@ const Navbar = ({ lang = "sv", currentPath = "/", isHome = false }) => {
           { to: "/" + lang + "/ommig",    label: lang === "sv" ? "Om mig" : lang === "en" ? "About me" : "Sobre mi" },
           { to: "/" + lang + "/kontakta", label: lang === "sv" ? "Kontakt" : lang === "en" ? "Contact" : "Contacto" },
         ].map(({ to, label }) => (
-          <a key={to} href={to} className="nav-link nav-link--dark">
+          <a
+            key={to}
+            href={to}
+            className="nav-link nav-link--dark"
+            aria-current={currentPath.startsWith(to) ? "page" : undefined}
+          >
             {label}
           </a>
         ))}
