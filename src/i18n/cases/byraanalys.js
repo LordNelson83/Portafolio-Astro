@@ -330,7 +330,7 @@ export const sv = {
     items: [
       { tag: "UX/UI Design", title: "OAK", sub: "Gymplanerare Hi-Fi Prototyp", href: "projekter/oak-case", cta: "Läs mer →" },
       // EasyPractice (UX + WCAG) vuelve cuando exista el bloque de accesibilidad y haya permiso de la empresa.
-      { tag: "Frontend · React", title: "Solenia", sub: "E-handelsprojekt", href: "projekter#ehandel", cta: "Läs mer →" },
+      { tag: "Frontend · React", title: "Solenia", sub: "E-handelsprojekt", href: "https://solenia.netlify.app/", cta: "Besök sajten ↗" },
     ],
   },
 };

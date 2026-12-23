@@ -81,15 +81,15 @@ const Navbar = ({ lang = "sv", currentPath = "/", isHome = false }) => {
         className={"navbar-links " + (menuOpen ? "navbar-links--open" : "")}
       >
         {[
-          { to: "/" + lang + "/projekter", label: lang === "sv" ? "Projekt" : lang === "en" ? "Projects" : "Proyectos" },
+          { to: "/" + lang + "/#projekt", match: "/" + lang + "/projekter", label: lang === "sv" ? "Projekt" : lang === "en" ? "Projects" : "Proyectos" },
           { to: "/" + lang + "/ommig",    label: lang === "sv" ? "Om mig" : lang === "en" ? "About me" : "Sobre mi" },
           { to: "/" + lang + "/kontakta", label: lang === "sv" ? "Kontakt" : lang === "en" ? "Contact" : "Contacto" },
-        ].map(({ to, label }) => (
+        ].map(({ to, match, label }) => (
           <a
             key={to}
             href={to}
             className="nav-link nav-link--dark"
-            aria-current={currentPath.startsWith(to) ? "page" : undefined}
+            aria-current={currentPath.startsWith(match || to) ? "page" : undefined}
           >
             {label}
           </a>

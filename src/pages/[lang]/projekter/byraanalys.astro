@@ -333,7 +333,7 @@ const { opportunity: o, risk: r, principle: p, lofi: l, review: rv, solution: s,
       <ul class="grid-2" role="list">
         {c.next.items.filter((n) => n.href).map((n) => (
           <li>
-            <a class="next-card" href={`/${lang}/${n.href}`}>
+            <a class="next-card" href={n.href.startsWith("http") ? n.href : `/${lang}/${n.href}`}>
               <span class="label">{n.tag}</span>
               <span class="next-card__title">{n.title}</span>
               <span>{n.sub}</span>

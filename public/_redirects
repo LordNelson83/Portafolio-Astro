@@ -1,5 +1,6 @@
 # Redirecciones permanentes (301) en Netlify. Mismas reglas que astro.config.mjs.
-/:lang/grafiskproduktion      /:lang/projekter               301!
+/:lang/grafiskproduktion      /:lang/                        301!
+/:lang/projekter              /:lang/                        301!
 /:lang/grafiskproduktion/*    /:lang/bakgrund                301!
 /:lang/uxuidesign             /:lang/projekter/oak-demo      301!
 /:lang/uxuidesign/*           /:lang/projekter/oak-demo      301!

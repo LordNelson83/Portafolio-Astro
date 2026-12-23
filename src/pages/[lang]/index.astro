@@ -37,6 +37,7 @@ const copy = {
     bg: "Bakgrund: grafisk produktion, cross media och 3D-print",
     contactTitle: "Söker min första roll som UX/Product Designer.",
     contactBtn: "Kontakta mig",
+    external: "Live-sajt",
     featured: {
       meta: "01 · Examensarbete · Fortnox · 2025–2026",
       title: "Byråanalys",
@@ -45,7 +46,7 @@ const copy = {
     },
     cases: [
       { meta: "02 · Chas Academy", title: "Gymplanerare · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
-      { meta: "03 · Chas Academy", title: "E-handel · Solenia", text: "Frontend · React · API", href: "projekter#ehandel" },
+      { meta: "03 · Chas Academy", title: "E-handel · Solenia", text: "Frontend · React · API", href: "https://solenia.netlify.app/" },
     ],
   },
   en: {
@@ -64,6 +65,7 @@ const copy = {
     bg: "Background: graphic production, cross media and 3D printing",
     contactTitle: "Looking for my first role as a UX/Product Designer.",
     contactBtn: "Contact me",
+    external: "Live site",
     featured: {
       meta: "01 · Degree project · Fortnox · 2025–2026",
       title: "Byråanalys",
@@ -72,7 +74,7 @@ const copy = {
     },
     cases: [
       { meta: "02 · Chas Academy", title: "Gym planner · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
-      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "projekter#ehandel" },
+      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "https://solenia.netlify.app/" },
     ],
   },
   es: {
@@ -91,6 +93,7 @@ const copy = {
     bg: "Trayectoria: producción gráfica, cross media e impresión 3D",
     contactTitle: "Busco mi primer puesto como UX/Product Designer.",
     contactBtn: "Contactar",
+    external: "Web en vivo",
     featured: {
       meta: "01 · Proyecto de fin de estudios · Fortnox · 2025–2026",
       title: "Byråanalys",
@@ -99,7 +102,7 @@ const copy = {
     },
     cases: [
       { meta: "02 · Chas Academy", title: "Planificador de gimnasios · OAK", text: "UX Research · Personas · Hi-Fi", href: "projekter/oak-case" },
-      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "projekter#ehandel" },
+      { meta: "03 · Chas Academy", title: "E-commerce · Solenia", text: "Frontend · React · API", href: "https://solenia.netlify.app/" },
     ],
   },
 };
@@ -147,17 +150,17 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
       <ul class="cases" role="list">
         {c.cases.map((k) => (
           <li>
-            <a class="case-card" href={L(k.href)}>
+            <a class="case-card" href={k.href.startsWith("http") ? k.href : L(k.href)}>
               <span class="meta">{k.meta}</span>
               <span class="case-card__title">{k.title}</span>
               <span class="case-card__text">{k.text}</span>
+              {k.href.startsWith("http") && <span class="case-card__ext">{c.external} <span aria-hidden="true">↗</span></span>}
             </a>
           </li>
         ))}
       </ul>
 
       <ul class="more" role="list">
-        <li><a class="link" href={L("projekter")}>{c.all} <span aria-hidden="true">→</span></a></li>
         <li><a class="link link--muted" href={L("bakgrund")}>{c.bg} <span aria-hidden="true">→</span></a></li>
       </ul>
     </section>
@@ -287,6 +290,7 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
   /* ── Case ── */
   .section {
     padding-top: clamp(3rem, 2.4rem + 2.4vw, 4.5rem);
+    scroll-margin-top: var(--nav-h, 5rem); /* al saltar a #projekt, el menú no tapa el título */
   }
   .section::before {
     content: "";
@@ -362,6 +366,12 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
     font-weight: var(--weight-display);
     font-size: var(--text-h3);
     line-height: var(--leading-tight);
+  }
+  .case-card__ext {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    color: var(--color-text-link);
+    font-size: var(--text-card);
   }
   .case-card__text {
     font-size: var(--text-card);

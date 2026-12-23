@@ -7,7 +7,8 @@ import react from '@astrojs/react';
 // Así no se rompen enlaces del CV, LinkedIn o Google.
 const LANGS = ["sv", "en", "es"];
 const MOVED = {
-  "grafiskproduktion":   "projekter",
+  "grafiskproduktion":   "",
+  "projekter":           "",
   "grafiskproduktion/1": "bakgrund",
   "uxuidesign":          "projekter/oak-demo",
   "uxuidesign/1":        "projekter/oak-demo",
