@@ -113,7 +113,10 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
 <BaseLayout lang={lang} isHome={false} title={c.title} description={c.description}>
   <div class="home">
     <!-- ═══ HERO ═══ -->
-    <header class="wrap hero">
+    <header class="hero">
+      <!-- Fondo decorativo (alt vacío): plano tipo blueprint, solo en el hero -->
+      <img class="hero__bg" src="/images/background_page1.webp" alt="" width="1344" height="756" fetchpriority="high" decoding="async" />
+      <div class="wrap hero__inner">
       <div class="hero__text">
         <p class="label">{c.eyebrow}</p>
         <h1 class="hero__title">{c.headline}</h1>
@@ -124,6 +127,7 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
         </div>
       </div>
       <img class="hero__photo" src="/images/me.webp" alt={c.photoAlt} width="408" height="612" />
+      </div>
     </header>
 
     <!-- ═══ CASE ═══ -->
@@ -216,7 +220,36 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
   }
 
   /* ── Hero: texto + foto pequeña (mobile-first: foto debajo, pequeña) ── */
+  /* Hero a todo el ancho con la imagen de fondo; sube bajo el menú transparente */
   .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-top: calc(-1 * var(--nav-h, 5rem));
+    padding-top: var(--nav-h, 5rem);
+  }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% center;
+    opacity: 0.8;
+    z-index: -2;
+  }
+  /* Velo para que el texto siempre tenga contraste: más denso a la izquierda
+     (donde está el texto) y fundido abajo con el fondo de la página */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, var(--color-bg-page) 0%, transparent 30%),
+      linear-gradient(90deg, rgb(10 16 18 / 0.7) 0%, rgb(10 16 18 / 0.5) 50%, rgb(10 16 18 / 0.1) 85%);
+  }
+  .hero__inner {
     display: grid;
     gap: var(--space-8);
     padding-block: clamp(3rem, 1.5rem + 5vw, 7.5rem) var(--space-12);
@@ -245,7 +278,7 @@ const cvFile = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", e
     border: var(--border-thin) solid var(--color-border-card);
   }
   @media (min-width: 56em) {
-    .hero {
+    .hero__inner {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: var(--space-12);
