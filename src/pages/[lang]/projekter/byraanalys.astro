@@ -467,13 +467,11 @@ const { opportunity: o, risk: r, principle: p, lofi: l, review: rv, solution: s,
   }
 
   /* ───────── Hero ───────── */
+  /* Figma: la etiqueta empieza a 120 px del borde superior; el texto arriba, no pegado abajo */
   .hero {
     position: relative;
     isolation: isolate;
-    min-height: min(100svh, 56rem);
-    display: flex;
-    align-items: flex-end;
-    padding-block: var(--section-gap) var(--space-12);
+    padding-block: clamp(3rem, 1.5rem + 5vw, 7.5rem) var(--space-12);
     overflow: hidden;
   }
   .hero__bg {
