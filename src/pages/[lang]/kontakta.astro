@@ -1,153 +1,464 @@
 ﻿---
+/**
+ * Kontakt — sistema nuevo (dic 2026), mismo lenguaje que la portada y Byråanalys.
+ *
+ * Contenido revisado con dos reglas:
+ *  - Nada que no se pueda demostrar: "diploma/utbildad" en accesibilidad, no "certifierad"
+ *    (es un curso con Axess Lab, no una certificación), y sin fechas caducadas.
+ *  - El formulario tiene etiquetas visibles (WCAG 1.3.1 / 3.3.2) y solo dice
+ *    "enviado" si Netlify confirma que ha llegado.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getLangPaths, useTranslations } from "../../i18n/utils";
-import "../../pagesCSS/Kontakta.css";
-
-const FEEDBACK_LABELS = {
-  sv: { eyebrow: "Feedback", title: "Vad tycker du?", sub: "Har du några tankar om portfoliot? Jag läser allt.", placeholder: "Skriv din feedback här...", rolePlaceholder: "Din roll (valfritt)", emailPlaceholder: "E-post (valfritt, om du vill ha svar)", submit: "Skicka", success: "Tack för din feedback!", error: "Något gick fel, försök igen." },
-  en: { eyebrow: "Feedback", title: "What do you think?", sub: "Any thoughts on the portfolio? I read everything.", placeholder: "Write your feedback here...", rolePlaceholder: "Your role (optional)", emailPlaceholder: "Email (optional, if you want a reply)", submit: "Send", success: "Thanks for your feedback!", error: "Something went wrong, try again." },
-  es: { eyebrow: "Feedback", title: "¿Qué opinas?", sub: "¿Alguna idea sobre el portafolio? Leo todo.", placeholder: "Escribe tu feedback aquí...", rolePlaceholder: "Tu rol (opcional)", emailPlaceholder: "Correo (opcional, si quieres respuesta)", submit: "Enviar", success: "¡Gracias por tu feedback!", error: "Algo salió mal, intenta de nuevo." },
-};
-
+import { getLangPaths } from "../../i18n/utils";
 
 export function getStaticPaths() {
   return getLangPaths();
 }
 
 const { lang } = Astro.params;
-const feedbackLabels = FEEDBACK_LABELS[lang] || FEEDBACK_LABELS.sv;
-const t = useTranslations(lang);
+const EMAIL = "nelsonpenna83@gmail.com";
 
-const statsItems  = t("contact", "statsItems");
-const pitchPoints = t("contact", "pitchPoints");
-
-const CV_FILES = {
-  sv: { href: "/CV_Nelson_Pena.pdf",           download: "CV_Nelson_Pena.pdf",           label: "CV · Nelson Peña · Svenska" },
-  en: { href: "/Nelson_Pena_CV_English.pdf",    download: "Nelson_Pena_CV_English.pdf",   label: "CV · Nelson Peña · English" },
-  es: { href: "/Nelson_Pena_CV_Español.pdf",    download: "Nelson_Pena_CV_Español.pdf",   label: "CV · Nelson Peña · Español" },
+const copy = {
+  sv: {
+    title: "Kontakt — Nelson Peña",
+    label: "Kontakt",
+    h1: "Hör av dig.",
+    lead: "Jag söker min första roll som UX/Product Designer i ett produktteam. Mitt fokus är research, tydliga beslut och tillgänglig design.",
+    facts: [
+      { k: "Tillgänglig", v: "Nu" },
+      { k: "Plats", v: "Stockholm" },
+      { k: "Söker roll som", v: "UX/Product Designer" },
+    ],
+    offerLabel: "Vad jag tar med mig",
+    offer: [
+      "UX-process från research till hi-fi: djupintervjuer, Opportunity Solution Tree, assumption map, prototyp och expertgranskning.",
+      "Tillgänglighet från början: utbildad i digital tillgänglighet med Axess Lab (Chas Academy, 2025) och arbetar mot WCAG 2.2 AA.",
+      "Förstår koden: bygger själv i React, Astro och CSS, så designen går att leverera.",
+    ],
+    linksLabel: "Kanaler",
+    emailLabel: "E-post",
+    linkedinSub: "Professionellt nätverk",
+    githubSub: "Kod och projekt",
+    cvLabel: "Ladda ner CV (PDF)",
+    newTab: "öppnas i ny flik",
+    fb: {
+      label: "Feedback",
+      title: "Vad tycker du om portfolion?",
+      sub: "Jag läser allt. Namn och e-post är valfria.",
+      message: "Din feedback",
+      role: "Din roll (valfritt)",
+      email: "E-post (valfritt, om du vill ha svar)",
+      submit: "Skicka",
+      sending: "Skickar…",
+      success: "Tack! Din feedback har skickats.",
+      error: "Det gick inte att skicka. Försök igen eller mejla mig direkt.",
+    },
+  },
+  en: {
+    title: "Contact — Nelson Peña",
+    label: "Contact",
+    h1: "Get in touch.",
+    lead: "I'm looking for my first role as a UX/Product Designer in a product team. My focus is research, clear decisions and accessible design.",
+    facts: [
+      { k: "Available", v: "Now" },
+      { k: "Location", v: "Stockholm" },
+      { k: "Looking for", v: "UX/Product Designer" },
+    ],
+    offerLabel: "What I bring",
+    offer: [
+      "A UX process from research to hi-fi: in-depth interviews, Opportunity Solution Tree, assumption map, prototype and expert review.",
+      "Accessibility from the start: trained in digital accessibility with Axess Lab (Chas Academy, 2025), working towards WCAG 2.2 AA.",
+      "I understand the code: I build in React, Astro and CSS myself, so the design can be delivered.",
+    ],
+    linksLabel: "Channels",
+    emailLabel: "Email",
+    linkedinSub: "Professional network",
+    githubSub: "Code and projects",
+    cvLabel: "Download CV (PDF)",
+    newTab: "opens in a new tab",
+    fb: {
+      label: "Feedback",
+      title: "What do you think of the portfolio?",
+      sub: "I read everything. Name and email are optional.",
+      message: "Your feedback",
+      role: "Your role (optional)",
+      email: "Email (optional, if you want a reply)",
+      submit: "Send",
+      sending: "Sending…",
+      success: "Thank you! Your feedback has been sent.",
+      error: "It couldn't be sent. Try again or email me directly.",
+    },
+  },
+  es: {
+    title: "Contacto — Nelson Peña",
+    label: "Contacto",
+    h1: "Escríbeme.",
+    lead: "Busco mi primer puesto como UX/Product Designer en un equipo de producto. Me centro en la investigación, las decisiones claras y el diseño accesible.",
+    facts: [
+      { k: "Disponible", v: "Ya" },
+      { k: "Ubicación", v: "Estocolmo" },
+      { k: "Busco puesto de", v: "UX/Product Designer" },
+    ],
+    offerLabel: "Lo que aporto",
+    offer: [
+      "Proceso UX de la investigación a la alta fidelidad: entrevistas en profundidad, Opportunity Solution Tree, mapa de supuestos, prototipo y revisión experta.",
+      "Accesibilidad desde el principio: formado en accesibilidad digital con Axess Lab (Chas Academy, 2025) y trabajo con WCAG 2.2 AA.",
+      "Entiendo el código: construyo en React, Astro y CSS, así que el diseño se puede entregar.",
+    ],
+    linksLabel: "Canales",
+    emailLabel: "Correo",
+    linkedinSub: "Red profesional",
+    githubSub: "Código y proyectos",
+    cvLabel: "Descargar CV (PDF)",
+    newTab: "se abre en una pestaña nueva",
+    fb: {
+      label: "Feedback",
+      title: "¿Qué te parece el portfolio?",
+      sub: "Lo leo todo. El nombre y el correo son opcionales.",
+      message: "Tu opinión",
+      role: "Tu rol (opcional)",
+      email: "Correo (opcional, si quieres respuesta)",
+      submit: "Enviar",
+      sending: "Enviando…",
+      success: "¡Gracias! Tu opinión se ha enviado.",
+      error: "No se ha podido enviar. Inténtalo de nuevo o escríbeme por correo.",
+    },
+  },
 };
-const cv = CV_FILES[lang] ?? CV_FILES.sv;
+const c = copy[lang as keyof typeof copy] ?? copy.sv;
+const cv = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", es: "/Nelson_Pena_CV_Español.pdf" }[lang as "sv" | "en" | "es"] ?? "/CV_Nelson_Pena.pdf";
 
-const SOCIAL = [
-  { id: "linkedin", label: t("contact", "linkedin"), sub: t("contact", "linkedinSub"), href: "https://www.linkedin.com/in/nelson-pe%C3%B1a-21881412a/" },
-  { id: "github",   label: t("contact", "github"),   sub: t("contact", "githubSub"),   href: "https://github.com/LordNelson83" },
+const links = [
+  { label: c.emailLabel, sub: EMAIL, href: `mailto:${EMAIL}`, external: false },
+  { label: "LinkedIn", sub: c.linkedinSub, href: "https://www.linkedin.com/in/nelson-pe%C3%B1a-21881412a/", external: true },
+  { label: "GitHub", sub: c.githubSub, href: "https://github.com/LordNelson83", external: true },
 ];
 ---
 
-<BaseLayout lang={lang} isHome={false} title={"Kontakt — Nelson Peña"}>
-  <div class="kt-page">
-    <div class="kt-grain" aria-hidden="true" />
-    <div class="kt-bg-word" aria-hidden="true">Tack</div>
-
-    <header class="kt-hero js-reveal">
-      <p class="kt-hero__eyebrow">{t("contact", "eyebrow")}</p>
-      <h1 class="kt-hero__h1">{t("contact", "h1")}</h1>
-      <p class="kt-hero__sub">{t("contact", "sub")}</p>
-      <div class="kt-hero__line" aria-hidden="true" />
-    </header>
-
-    <div class="kt-stats" role="list">
-      {statsItems.map((s, i) => (
-        <div class="kt-stat js-reveal" role="listitem" style={"--delay:" + (i * 0.1) + "s"}>
-          <span class="kt-stat__value">{s.value}</span>
-          <span class="kt-stat__label">{s.label}</span>
-        </div>
-      ))}
-    </div>
-
-    <div class="kt-body">
-      <div class="kt-pitch js-reveal">
-        <p class="kt-pitch__label">{t("contact", "pitchLabel")}</p>
-        <ul class="kt-pitch__list">
-          {pitchPoints.map((point) => (
-            <li class="kt-pitch__item">{point}</li>
+<BaseLayout lang={lang} isHome={false} title={c.title}>
+  <div class="kt">
+    <div class="wrap">
+      <!-- ═══ Intro ═══ -->
+      <header class="intro">
+        <p class="label">{c.label}</p>
+        <h1 class="h1">{c.h1}</h1>
+        <p class="lead">{c.lead}</p>
+        <dl class="facts">
+          {c.facts.map((f) => (
+            <div class="facts__item">
+              <dt class="label">{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
+      </header>
+
+      <div class="grid">
+        <!-- ═══ Kanaler ═══ -->
+        <section aria-labelledby="links-h">
+          <h2 id="links-h" class="label">{c.linksLabel}</h2>
+          <ul class="links" role="list">
+            {links.map((l) => (
+              <li>
+                <a
+                  class="link-card"
+                  href={l.href}
+                  {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  <span class="link-card__label">{l.label}</span>
+                  <span class="link-card__sub">{l.sub}</span>
+                  <span class="link-card__arrow" aria-hidden="true">↗</span>
+                  {l.external && <span class="visually-hidden">({c.newTab})</span>}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a class="link-card link-card--cv" href={cv} download>
+                <span class="link-card__label">{c.cvLabel}</span>
+                <span class="link-card__arrow" aria-hidden="true">↓</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ═══ Vad jag tar med mig ═══ -->
+        <section aria-labelledby="offer-h">
+          <h2 id="offer-h" class="label">{c.offerLabel}</h2>
+          <ul class="offer" role="list">
+            {c.offer.map((o) => <li>{o}</li>)}
+          </ul>
+        </section>
       </div>
 
-      <div class="kt-links">
-        <a href={"mailto:" + t("contact", "emailSub")} class="kt-link kt-link--email js-reveal">
-          <span class="kt-link__label">{t("contact", "email")}</span>
-          <span class="kt-link__sub">{t("contact", "emailSub")}</span>
-          <span class="kt-link__arrow" aria-hidden="true">↗</span>
-        </a>
+      <!-- ═══ Feedback ═══ -->
+      <section class="fb" aria-labelledby="fb-h">
+        <p class="label">{c.fb.label}</p>
+        <h2 id="fb-h" class="h2">{c.fb.title}</h2>
+        <p class="fb__sub">{c.fb.sub}</p>
 
-        {SOCIAL.map((s, i) => (
-          <a href={s.href} target="_blank" rel="noopener noreferrer"
-            class="kt-link js-reveal" style={"--delay:" + ((i + 1) * 0.1) + "s"}>
-            <span class="kt-link__label">{s.label}</span>
-            <span class="kt-link__sub">{s.sub}</span>
-            <span class="kt-link__arrow" aria-hidden="true">↗</span>
-          </a>
-        ))}
+        <form
+          name="portfolio-feedback"
+          method="POST"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          class="form"
+          id="feedback-form"
+        >
+          <input type="hidden" name="form-name" value="portfolio-feedback" />
+          <p class="visually-hidden" aria-hidden="true">
+            <label>Lämna tomt: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+          </p>
 
-        <a href={cv.href} download={cv.download} class="kt-link kt-link--cv js-reveal">
-          <span class="kt-link__icon" aria-hidden="true">↓</span>
-          <span class="kt-link__label">{cv.label}</span>
-        </a>
-      </div>
+          <div class="field">
+            <label for="fb-message">{c.fb.message}</label>
+            <textarea id="fb-message" name="message" required rows="5"></textarea>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="fb-role">{c.fb.role}</label>
+              <input id="fb-role" type="text" name="role" autocomplete="organization-title" />
+            </div>
+            <div class="field">
+              <label for="fb-email">{c.fb.email}</label>
+              <input id="fb-email" type="email" name="email" autocomplete="email" />
+            </div>
+          </div>
+          <button class="btn" type="submit">{c.fb.submit}</button>
+          <p class="form__status" id="feedback-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
     </div>
   </div>
-
-    <div class="kt-feedback js-reveal">
-      <p class="kt-feedback__eyebrow">{feedbackLabels.eyebrow}</p>
-      <h2 class="kt-feedback__title">{feedbackLabels.title}</h2>
-      <p class="kt-feedback__sub">{feedbackLabels.sub}</p>
-      <form
-        name="portfolio-feedback"
-        method="POST"
-        data-netlify="true"
-        netlify-honeypot="bot-field"
-        class="kt-feedback__form"
-        id="feedback-form"
-      >
-        <input type="hidden" name="form-name" value="portfolio-feedback" />
-        <p class="kt-feedback__hidden">
-          <label>Don't fill this out: <input name="bot-field" /></label>
-        </p>
-        <textarea
-          name="message"
-          required
-          rows="4"
-          placeholder={feedbackLabels.placeholder}
-        ></textarea>
-        <div class="kt-feedback__row">
-          <input type="text" name="role" placeholder={feedbackLabels.rolePlaceholder} />
-          <input type="email" name="email" placeholder={feedbackLabels.emailPlaceholder} />
-        </div>
-        <button type="submit">{feedbackLabels.submit}</button>
-        <p class="kt-feedback__status" id="feedback-status" role="status" aria-live="polite"></p>
-      </form>
-    </div>
 </BaseLayout>
 
-<script define:vars={{ feedbackLabels }}>
+<script define:vars={{ fb: c.fb }}>
   const form = document.getElementById("feedback-form");
   const status = document.getElementById("feedback-status");
-  if (form) {
+  if (form && status) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const data = new FormData(form);
+      const button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      status.textContent = fb.sending;
       try {
-        await fetch("/", {
+        const res = await fetch("/", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams(data).toString(),
+          body: new URLSearchParams(new FormData(form)).toString(),
         });
-        status.textContent = feedbackLabels.success;
+        // Solo "enviado" si Netlify lo confirma (antes decía "gracias" aunque fallara)
+        if (!res.ok) throw new Error(String(res.status));
+        status.textContent = fb.success;
         form.reset();
-      } catch (err) {
-        status.textContent = feedbackLabels.error;
+      } catch {
+        status.textContent = fb.error;
+      } finally {
+        button.disabled = false;
       }
     });
   }
 </script>
 
-<script>
-  const obs = new IntersectionObserver(
-    (entries) => entries.forEach(e => e.isIntersecting && e.target.classList.add("is-visible")),
-    { threshold: 0.08 }
-  );
-  document.querySelectorAll(".js-reveal").forEach(el => obs.observe(el));
-  setTimeout(() => document.querySelectorAll(".js-reveal").forEach(el => el.classList.add("is-visible")), 1200);
-</script>
+<style>
+  .kt {
+    background-color: var(--color-bg-page);
+    background-image: radial-gradient(60rem 40rem at 90% 0%, rgb(0 180 200 / 0.05), transparent 70%);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    padding-bottom: var(--section-gap);
+  }
+  .wrap {
+    padding-inline: var(--gutter);
+    max-width: calc(var(--content-max) + 2 * var(--gutter));
+    margin-inline: auto;
+  }
+  .kt :is(h1, .h2) {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-tight);
+  }
+  .kt :is(a, button, input, textarea):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-label);
+  }
+
+  /* ── Intro ── */
+  .intro {
+    padding-block: clamp(3rem, 1.5rem + 5vw, 7.5rem) var(--space-12);
+  }
+  .h1 {
+    font-size: var(--text-hook);
+    margin-block: var(--space-4) var(--space-6);
+  }
+  .lead {
+    max-width: 58ch;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6) var(--space-12);
+    margin-top: var(--space-8);
+  }
+  .facts dd {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--text-h3);
+    color: var(--color-heading-accent);
+  }
+
+  /* ── Kanaler + erbjudande (mobile-first: apilado) ── */
+  .grid {
+    display: grid;
+    gap: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: var(--border-thin) solid var(--color-rule);
+  }
+  @media (min-width: 56em) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .links {
+    list-style: none;
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+  .link-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-5) var(--space-12) var(--space-5) var(--space-5);
+    border: var(--border-thin) solid var(--color-border-card);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-card);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .link-card:hover {
+    border-color: var(--color-border-card-hover);
+  }
+  .link-card__label {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--text-h3);
+    line-height: var(--leading-tight);
+  }
+  .link-card__sub {
+    font-size: var(--text-card);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+  .link-card__arrow {
+    position: absolute;
+    top: 50%;
+    right: var(--space-5);
+    transform: translateY(-50%);
+    color: var(--color-text-accent);
+    font-size: 1.25rem;
+  }
+  .link-card--cv {
+    border: var(--border-thick) solid var(--color-border-accent);
+    background: var(--color-surface-accent);
+  }
+
+  .offer {
+    list-style: none;
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-4);
+  }
+  .offer li {
+    padding-left: var(--space-5);
+    border-left: var(--border-thick) solid var(--color-border-accent);
+  }
+
+  /* ── Feedback ── */
+  .fb {
+    margin-top: var(--section-gap);
+    padding-top: var(--space-8);
+    border-top: var(--border-thin) solid var(--color-rule);
+    max-width: 48rem;
+  }
+  .h2 {
+    font-size: var(--text-h2);
+    margin-block: var(--space-2) var(--space-3);
+  }
+  .fb__sub {
+    color: var(--color-text-muted);
+  }
+  .form {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+  }
+  .form__row {
+    display: grid;
+    gap: var(--space-5);
+  }
+  @media (min-width: 40em) {
+    .form__row { grid-template-columns: 1fr 1fr; }
+  }
+  .field {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .field label {
+    font-weight: var(--weight-medium);
+    font-size: var(--text-card);
+  }
+  .field :is(input, textarea) {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-thin) solid var(--color-border-card-hover);
+    border-radius: var(--radius-md);
+    background: rgb(255 255 255 / 0.04);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .btn {
+    justify-self: start;
+    min-height: 3rem;
+    padding: var(--space-3) var(--space-6);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--orange-500);
+    color: var(--navy-900);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--orange-300); }
+  .btn:disabled { opacity: 0.6; cursor: progress; }
+  .form__status:not(:empty) {
+    font-weight: var(--weight-medium);
+    color: var(--color-text-accent);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
