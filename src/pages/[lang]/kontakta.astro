@@ -1,12 +1,19 @@
 ﻿---
 /**
- * Kontakt — sistema nuevo (dic 2026), mismo lenguaje que la portada y Byråanalys.
+ * Kontakt — sistema nuevo (dic 2026).
  *
- * Contenido revisado con dos reglas:
- *  - Nada que no se pueda demostrar: "diploma/utbildad" en accesibilidad, no "certifierad"
- *    (es un curso con Axess Lab, no una certificación), y sin fechas caducadas.
- *  - El formulario tiene etiquetas visibles (WCAG 1.3.1 / 3.3.2) y solo dice
- *    "enviado" si Netlify confirma que ha llegado.
+ * Objetivo: que todo quepa en una pantalla de escritorio (sin scroll).
+ *  - Izquierda: quién soy + canales (tarjetas compactas 2×2).
+ *  - Derecha: feedback con estrellas (Figma, nodo 526:305).
+ *
+ * Feedback con estrellas — decisiones de accesibilidad:
+ *  - Es un grupo de radio buttons nativo: teclado (flechas) y lector de pantalla gratis.
+ *  - Cada fila lleva texto ("Mycket bra"…): el color y el número de estrellas no son
+ *    la única forma de entender la opción (WCAG 1.4.1) y el texto da el nombre accesible.
+ *  - Estrellas al 44 % sin elegir (como en Figma) y al 100 % la elegida.
+ *  - El comentario es opcional y aparece después de elegir: menos scroll y menos esfuerzo.
+ *  - No se piden datos personales (ni nombre ni correo).
+ *  - Solo dice "Tack!" si Netlify confirma que lo ha recibido.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getLangPaths } from "../../i18n/utils";
@@ -27,31 +34,26 @@ const copy = {
     facts: [
       { k: "Tillgänglig", v: "Nu" },
       { k: "Plats", v: "Stockholm" },
-      { k: "Söker roll som", v: "UX/Product Designer" },
-    ],
-    offerLabel: "Vad jag tar med mig",
-    offer: [
-      "UX-process från research till hi-fi: djupintervjuer, Opportunity Solution Tree, assumption map, prototyp och expertgranskning.",
-      "Tillgänglighet från början: utbildad i digital tillgänglighet med Axess Lab (Chas Academy, 2025) och arbetar mot WCAG 2.2 AA.",
-      "Förstår koden: bygger själv i React, Astro och CSS, så designen går att leverera.",
     ],
     linksLabel: "Kanaler",
     emailLabel: "E-post",
     linkedinSub: "Professionellt nätverk",
     githubSub: "Kod och projekt",
-    cvLabel: "Ladda ner CV (PDF)",
+    cvLabel: "CV",
+    cvSub: "Ladda ner (PDF)",
     newTab: "öppnas i ny flik",
     fb: {
       label: "Feedback",
       title: "Vad tycker du om portfolion?",
-      sub: "Jag läser allt. Namn och e-post är valfria.",
-      message: "Din feedback",
-      role: "Din roll (valfritt)",
-      email: "E-post (valfritt, om du vill ha svar)",
+      ratings: ["Mycket bra", "Bra", "Sådär", "Dålig"],
+      starsOf: (n) => `${n} av 4 stjärnor`,
+      comment: "Vill du säga något mer? (valfritt)",
       submit: "Skicka",
       sending: "Skickar…",
-      success: "Tack! Din feedback har skickats.",
-      error: "Det gick inte att skicka. Försök igen eller mejla mig direkt.",
+      done: "Tack!",
+      success: "Tack! Ditt betyg har skickats.",
+      missing: "Välj ett betyg först.",
+      error: "Det gick inte att skicka. Försök igen eller mejla mig.",
     },
   },
   en: {
@@ -62,31 +64,26 @@ const copy = {
     facts: [
       { k: "Available", v: "Now" },
       { k: "Location", v: "Stockholm" },
-      { k: "Looking for", v: "UX/Product Designer" },
-    ],
-    offerLabel: "What I bring",
-    offer: [
-      "A UX process from research to hi-fi: in-depth interviews, Opportunity Solution Tree, assumption map, prototype and expert review.",
-      "Accessibility from the start: trained in digital accessibility with Axess Lab (Chas Academy, 2025), working towards WCAG 2.2 AA.",
-      "I understand the code: I build in React, Astro and CSS myself, so the design can be delivered.",
     ],
     linksLabel: "Channels",
     emailLabel: "Email",
     linkedinSub: "Professional network",
     githubSub: "Code and projects",
-    cvLabel: "Download CV (PDF)",
+    cvLabel: "CV",
+    cvSub: "Download (PDF)",
     newTab: "opens in a new tab",
     fb: {
       label: "Feedback",
       title: "What do you think of the portfolio?",
-      sub: "I read everything. Name and email are optional.",
-      message: "Your feedback",
-      role: "Your role (optional)",
-      email: "Email (optional, if you want a reply)",
+      ratings: ["Very good", "Good", "So-so", "Poor"],
+      starsOf: (n) => `${n} of 4 stars`,
+      comment: "Anything else you'd like to say? (optional)",
       submit: "Send",
       sending: "Sending…",
-      success: "Thank you! Your feedback has been sent.",
-      error: "It couldn't be sent. Try again or email me directly.",
+      done: "Thanks!",
+      success: "Thank you! Your rating has been sent.",
+      missing: "Choose a rating first.",
+      error: "It couldn't be sent. Try again or email me.",
     },
   },
   es: {
@@ -97,31 +94,26 @@ const copy = {
     facts: [
       { k: "Disponible", v: "Ya" },
       { k: "Ubicación", v: "Estocolmo" },
-      { k: "Busco puesto de", v: "UX/Product Designer" },
-    ],
-    offerLabel: "Lo que aporto",
-    offer: [
-      "Proceso UX de la investigación a la alta fidelidad: entrevistas en profundidad, Opportunity Solution Tree, mapa de supuestos, prototipo y revisión experta.",
-      "Accesibilidad desde el principio: formado en accesibilidad digital con Axess Lab (Chas Academy, 2025) y trabajo con WCAG 2.2 AA.",
-      "Entiendo el código: construyo en React, Astro y CSS, así que el diseño se puede entregar.",
     ],
     linksLabel: "Canales",
     emailLabel: "Correo",
     linkedinSub: "Red profesional",
     githubSub: "Código y proyectos",
-    cvLabel: "Descargar CV (PDF)",
+    cvLabel: "CV",
+    cvSub: "Descargar (PDF)",
     newTab: "se abre en una pestaña nueva",
     fb: {
       label: "Feedback",
       title: "¿Qué te parece el portfolio?",
-      sub: "Lo leo todo. El nombre y el correo son opcionales.",
-      message: "Tu opinión",
-      role: "Tu rol (opcional)",
-      email: "Correo (opcional, si quieres respuesta)",
+      ratings: ["Muy bueno", "Bueno", "Regular", "Malo"],
+      starsOf: (n) => `${n} de 4 estrellas`,
+      comment: "¿Quieres añadir algo? (opcional)",
       submit: "Enviar",
       sending: "Enviando…",
-      success: "¡Gracias! Tu opinión se ha enviado.",
-      error: "No se ha podido enviar. Inténtalo de nuevo o escríbeme por correo.",
+      done: "¡Gracias!",
+      success: "¡Gracias! Tu valoración se ha enviado.",
+      missing: "Elige una valoración primero.",
+      error: "No se ha podido enviar. Inténtalo de nuevo o escríbeme.",
     },
   },
 };
@@ -133,68 +125,65 @@ const links = [
   { label: "LinkedIn", sub: c.linkedinSub, href: "https://www.linkedin.com/in/nelson-pe%C3%B1a-21881412a/", external: true },
   { label: "GitHub", sub: c.githubSub, href: "https://github.com/LordNelson83", external: true },
 ];
+
+// 4 → 1, colores del Figma (verde, naranja, amarillo, rojo)
+const scale = [4, 3, 2, 1].map((n, i) => ({
+  value: n,
+  text: c.fb.ratings[i],
+  sr: c.fb.starsOf(n),
+  tone: ["green", "orange", "yellow", "red"][i],
+}));
+const fbClient = { sending: c.fb.sending, done: c.fb.done, success: c.fb.success, missing: c.fb.missing, error: c.fb.error, submit: c.fb.submit };
+const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13.63 2 8.76l6.91-1z";
 ---
 
 <BaseLayout lang={lang} isHome={false} title={c.title}>
   <div class="kt">
-    <div class="wrap">
-      <!-- ═══ Intro ═══ -->
-      <header class="intro">
+    <div class="wrap kt__grid">
+      <!-- ═══ Izquierda: intro + canales ═══ -->
+      <div class="kt__main">
         <p class="label">{c.label}</p>
         <h1 class="h1">{c.h1}</h1>
         <p class="lead">{c.lead}</p>
         <dl class="facts">
           {c.facts.map((f) => (
-            <div class="facts__item">
+            <div>
               <dt class="label">{f.k}</dt>
               <dd>{f.v}</dd>
             </div>
           ))}
         </dl>
-      </header>
 
-      <div class="grid">
-        <!-- ═══ Kanaler ═══ -->
-        <section aria-labelledby="links-h">
-          <h2 id="links-h" class="label">{c.linksLabel}</h2>
-          <ul class="links" role="list">
-            {links.map((l) => (
-              <li>
-                <a
-                  class="link-card"
-                  href={l.href}
-                  {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                >
-                  <span class="link-card__label">{l.label}</span>
-                  <span class="link-card__sub">{l.sub}</span>
-                  <span class="link-card__arrow" aria-hidden="true">↗</span>
-                  {l.external && <span class="visually-hidden">({c.newTab})</span>}
-                </a>
-              </li>
-            ))}
+        <h2 class="label links-h">{c.linksLabel}</h2>
+        <ul class="links" role="list">
+          {links.map((l) => (
             <li>
-              <a class="link-card link-card--cv" href={cv} download>
-                <span class="link-card__label">{c.cvLabel}</span>
-                <span class="link-card__arrow" aria-hidden="true">↓</span>
+              <a
+                class="link-card"
+                href={l.href}
+                {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                <span class="link-card__label">{l.label}</span>
+                <span class="link-card__sub">{l.sub}</span>
+                <span class="link-card__arrow" aria-hidden="true">↗</span>
+                {l.external && <span class="visually-hidden">({c.newTab})</span>}
               </a>
             </li>
-          </ul>
-        </section>
-
-        <!-- ═══ Vad jag tar med mig ═══ -->
-        <section aria-labelledby="offer-h">
-          <h2 id="offer-h" class="label">{c.offerLabel}</h2>
-          <ul class="offer" role="list">
-            {c.offer.map((o) => <li>{o}</li>)}
-          </ul>
-        </section>
+          ))}
+          <li>
+            <a class="link-card link-card--cv" href={cv} download>
+              <span class="link-card__label">{c.cvLabel}</span>
+              <span class="link-card__sub">{c.cvSub}</span>
+              <span class="link-card__arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+        </ul>
       </div>
 
-      <!-- ═══ Feedback ═══ -->
+      <!-- ═══ Derecha: feedback con estrellas ═══ -->
       <section class="fb" aria-labelledby="fb-h">
-        <p class="label">{c.fb.label}</p>
-        <h2 id="fb-h" class="h2">{c.fb.title}</h2>
-        <p class="fb__sub">{c.fb.sub}</p>
+        <p class="fb__eyebrow">{c.fb.label}</p>
+        <h2 id="fb-h" class="fb__title">{c.fb.title}</h2>
 
         <form
           name="portfolio-feedback"
@@ -203,26 +192,35 @@ const links = [
           netlify-honeypot="bot-field"
           class="form"
           id="feedback-form"
+          novalidate
         >
           <input type="hidden" name="form-name" value="portfolio-feedback" />
+          <input type="hidden" name="language" value={lang} />
           <p class="visually-hidden" aria-hidden="true">
             <label>Lämna tomt: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
           </p>
 
-          <div class="field">
-            <label for="fb-message">{c.fb.message}</label>
-            <textarea id="fb-message" name="message" required rows="5"></textarea>
+          <fieldset class="rating" aria-labelledby="fb-h" aria-describedby="feedback-status">
+            {scale.map((s) => (
+              <label class={`rating__opt rating__opt--${s.tone}`}>
+                <input class="visually-hidden" type="radio" name="rating" value={s.value} required />
+                <span class="rating__stars" aria-hidden="true">
+                  {Array.from({ length: s.value }).map(() => (
+                    <svg viewBox="0 0 24 24" width="44" height="44" focusable="false"><path d={STAR} /></svg>
+                  ))}
+                </span>
+                <span class="rating__text">
+                  {s.text}<span class="visually-hidden">, {s.sr}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          <div class="field" id="fb-comment-wrap" hidden>
+            <label for="fb-comment">{c.fb.comment}</label>
+            <textarea id="fb-comment" name="comment" rows="2"></textarea>
           </div>
-          <div class="form__row">
-            <div class="field">
-              <label for="fb-role">{c.fb.role}</label>
-              <input id="fb-role" type="text" name="role" autocomplete="organization-title" />
-            </div>
-            <div class="field">
-              <label for="fb-email">{c.fb.email}</label>
-              <input id="fb-email" type="email" name="email" autocomplete="email" />
-            </div>
-          </div>
+
           <button class="btn" type="submit">{c.fb.submit}</button>
           <p class="form__status" id="feedback-status" role="status" aria-live="polite"></p>
         </form>
@@ -231,14 +229,31 @@ const links = [
   </div>
 </BaseLayout>
 
-<script define:vars={{ fb: c.fb }}>
+<script define:vars={{ fb: fbClient }}>
   const form = document.getElementById("feedback-form");
   const status = document.getElementById("feedback-status");
+  const commentWrap = document.getElementById("fb-comment-wrap");
   if (form && status) {
+    const button = form.querySelector("button[type=submit]");
+    const radios = form.querySelectorAll("input[name=rating]");
+
+    // El comentario aparece solo cuando ya hay un betyg (no cambia el foco: WCAG 3.2.2)
+    radios.forEach((r) =>
+      r.addEventListener("change", () => {
+        if (commentWrap) commentWrap.hidden = false;
+        if (status.textContent === fb.missing) status.textContent = "";
+      })
+    );
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const button = form.querySelector("button[type=submit]");
+      if (!form.querySelector("input[name=rating]:checked")) {
+        status.textContent = fb.missing;
+        radios[0].focus();
+        return;
+      }
       button.disabled = true;
+      button.textContent = fb.sending;
       status.textContent = fb.sending;
       try {
         const res = await fetch("/", {
@@ -246,13 +261,15 @@ const links = [
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams(new FormData(form)).toString(),
         });
-        // Solo "enviado" si Netlify lo confirma (antes decía "gracias" aunque fallara)
         if (!res.ok) throw new Error(String(res.status));
         status.textContent = fb.success;
-        form.reset();
+        button.textContent = fb.done; // estado final del Figma: "Tack!"
+        radios.forEach((r) => (r.disabled = true));
+        const comment = form.querySelector("textarea");
+        if (comment) comment.disabled = true;
       } catch {
         status.textContent = fb.error;
-      } finally {
+        button.textContent = fb.submit;
         button.disabled = false;
       }
     });
@@ -267,19 +284,14 @@ const links = [
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    padding-bottom: var(--section-gap);
+    min-height: 100svh;
   }
   .wrap {
     padding-inline: var(--gutter);
     max-width: calc(var(--content-max) + 2 * var(--gutter));
     margin-inline: auto;
   }
-  .kt :is(h1, .h2) {
-    font-family: var(--font-display);
-    font-weight: var(--weight-display);
-    line-height: var(--leading-tight);
-  }
-  .kt :is(a, button, input, textarea):focus-visible {
+  .kt :is(a, button, textarea):focus-visible {
     outline: var(--focus-ring);
     outline-offset: var(--focus-offset);
   }
@@ -292,23 +304,37 @@ const links = [
     color: var(--color-text-label);
   }
 
-  /* ── Intro ── */
-  .intro {
-    padding-block: clamp(3rem, 1.5rem + 5vw, 7.5rem) var(--space-12);
+  /* ── Rejilla: apilado en móvil, dos columnas en escritorio ── */
+  .kt__grid {
+    display: grid;
+    gap: var(--space-12);
+    padding-block: clamp(1.5rem, 0.5rem + 2.5vw, 3rem) 4rem;
   }
+  @media (min-width: 60em) {
+    .kt__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: start;
+    }
+  }
+
+  /* ── Izquierda ── */
   .h1 {
-    font-size: var(--text-hook);
-    margin-block: var(--space-4) var(--space-6);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-tight);
+    font-size: clamp(2.75rem, 1.5rem + 4vw, 4.5rem);
+    margin-block: var(--space-3) var(--space-4);
   }
   .lead {
-    max-width: 58ch;
-    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    max-width: 52ch;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   }
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-6) var(--space-12);
-    margin-top: var(--space-8);
+    gap: var(--space-4) var(--space-12);
+    margin-top: var(--space-6);
   }
   .facts dd {
     margin: var(--space-1) 0 0;
@@ -317,18 +343,10 @@ const links = [
     font-size: var(--text-h3);
     color: var(--color-heading-accent);
   }
-
-  /* ── Kanaler + erbjudande (mobile-first: apilado) ── */
-  .grid {
-    display: grid;
-    gap: var(--space-12);
-    padding-top: var(--space-8);
+  .links-h {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
     border-top: var(--border-thin) solid var(--color-rule);
-  }
-  @media (min-width: 56em) {
-    .grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
   }
   .links {
     list-style: none;
@@ -336,12 +354,16 @@ const links = [
     gap: var(--space-3);
     margin-top: var(--space-4);
   }
+  @media (min-width: 36em) {
+    .links { grid-template-columns: 1fr 1fr; }
+  }
   .link-card {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-5) var(--space-12) var(--space-5) var(--space-5);
+    gap: 2px;
+    height: 100%;
+    padding: var(--space-4) 2.5rem var(--space-4) var(--space-4);
     border: var(--border-thin) solid var(--color-border-card);
     border-radius: var(--radius-lg);
     background: var(--color-surface-card);
@@ -349,13 +371,11 @@ const links = [
     text-decoration: none;
     transition: border-color var(--duration-fast) var(--ease-out);
   }
-  .link-card:hover {
-    border-color: var(--color-border-card-hover);
-  }
+  .link-card:hover { border-color: var(--color-border-card-hover); }
   .link-card__label {
     font-family: var(--font-display);
     font-weight: var(--weight-display);
-    font-size: var(--text-h3);
+    font-size: 1.25rem;
     line-height: var(--leading-tight);
   }
   .link-card__sub {
@@ -365,63 +385,112 @@ const links = [
   }
   .link-card__arrow {
     position: absolute;
-    top: 50%;
-    right: var(--space-5);
-    transform: translateY(-50%);
+    top: var(--space-4);
+    right: var(--space-4);
     color: var(--color-text-accent);
-    font-size: 1.25rem;
   }
   .link-card--cv {
     border: var(--border-thick) solid var(--color-border-accent);
     background: var(--color-surface-accent);
   }
 
-  .offer {
-    list-style: none;
-    display: grid;
-    gap: var(--space-5);
-    margin-top: var(--space-4);
-  }
-  .offer li {
-    padding-left: var(--space-5);
-    border-left: var(--border-thick) solid var(--color-border-accent);
-  }
-
-  /* ── Feedback ── */
+  /* ── Feedback (Figma 526:305) ── */
   .fb {
-    margin-top: var(--section-gap);
-    padding-top: var(--space-8);
+    padding-top: var(--space-6);
     border-top: var(--border-thin) solid var(--color-rule);
-    max-width: 48rem;
   }
-  .h2 {
-    font-size: var(--text-h2);
-    margin-block: var(--space-2) var(--space-3);
+  @media (min-width: 60em) {
+    .fb {
+      padding-top: 0;
+      border-top: 0;
+      padding-left: clamp(2rem, 4vw, 3.5rem);
+      border-left: var(--border-thin) solid var(--color-rule);
+    }
   }
-  .fb__sub {
-    color: var(--color-text-muted);
+  .fb__eyebrow {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 1.5rem;
+    line-height: 1.05;
+  }
+  .fb__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: clamp(2.25rem, 1.5rem + 2vw, 3.5rem);
+    line-height: 1.05;
+    margin-top: var(--space-3);
   }
   .form {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-6);
     margin-top: var(--space-8);
   }
-  .form__row {
+
+  .rating {
+    border: 0;
+    padding: 0;
+    margin: 0;
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-1);
   }
-  @media (min-width: 40em) {
-    .form__row { grid-template-columns: 1fr 1fr; }
+  .rating__opt {
+    --tone: var(--orange-500);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 3rem;
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+    border: var(--border-thin) solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
   }
+  .rating__opt--green  { --tone: #00522a; }
+  .rating__opt--orange { --tone: #ff7022; }
+  .rating__opt--yellow { --tone: #ffcc00; }
+  .rating__opt--red    { --tone: #cc2e2e; }
+
+  .rating__stars {
+    display: flex;
+    width: calc(4 * 44px);
+    flex: none;
+  }
+  .rating__stars svg {
+    fill: var(--tone);
+    opacity: 0.44;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .rating__text {
+    color: var(--color-text-muted);
+  }
+
+  .rating__opt:hover .rating__stars svg { opacity: 0.75; }
+  .rating__opt:hover .rating__text { color: var(--color-text); }
+
+  .rating__opt:has(input:checked) {
+    border-color: var(--color-border-card-hover);
+    background: rgb(255 255 255 / 0.04);
+  }
+  .rating__opt:has(input:checked) .rating__stars svg { opacity: 1; }
+  .rating__opt:has(input:checked) .rating__text {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
+  }
+  .rating__opt:has(input:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .rating__opt:has(input:disabled) { cursor: default; }
+
   .field {
     display: grid;
     gap: var(--space-2);
   }
+  .field[hidden] { display: none; }
   .field label {
     font-weight: var(--weight-medium);
     font-size: var(--text-card);
   }
-  .field :is(input, textarea) {
+  .field textarea {
     width: 100%;
     padding: var(--space-3) var(--space-4);
     border: var(--border-thin) solid var(--color-border-card-hover);
@@ -429,25 +498,26 @@ const links = [
     background: rgb(255 255 255 / 0.04);
     color: var(--color-text);
     font: inherit;
-  }
-  .field textarea {
     resize: vertical;
   }
+
   .btn {
     justify-self: start;
-    min-height: 3rem;
-    padding: var(--space-3) var(--space-6);
+    width: 220px;
+    max-width: 100%;
+    min-height: 52px;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: 6px;
     background: var(--orange-500);
     color: var(--navy-900);
     font: inherit;
-    font-weight: var(--weight-medium);
+    font-weight: 600;
     cursor: pointer;
   }
   .btn:hover { background: var(--orange-300); }
-  .btn:disabled { opacity: 0.6; cursor: progress; }
-  .form__status:not(:empty) {
+  .btn:disabled { cursor: default; }
+  .form__status:empty { display: none; }
+  .form__status {
     font-weight: var(--weight-medium);
     color: var(--color-text-accent);
   }
@@ -460,5 +530,9 @@ const links = [
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rating__stars svg, .link-card { transition: none; }
   }
 </style>
