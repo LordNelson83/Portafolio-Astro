@@ -11,7 +11,7 @@
  *  - Cada fila lleva texto ("Mycket bra"…): el color y el número de estrellas no son
  *    la única forma de entender la opción (WCAG 1.4.1) y el texto da el nombre accesible.
  *  - Estrellas al 44 % sin elegir (como en Figma) y al 100 % la elegida.
- *  - El comentario es opcional y aparece después de elegir: menos scroll y menos esfuerzo.
+ *  - Solo estrellas: los comentarios llegan por correo o LinkedIn (decisión de Nelson).
  *  - No se piden datos personales (ni nombre ni correo).
  *  - Solo dice "Tack!" si Netlify confirma que lo ha recibido.
  */
@@ -47,11 +47,10 @@ const copy = {
       title: "Vad tycker du om portfolion?",
       ratings: ["Mycket bra", "Bra", "Sådär", "Dålig"],
       starsOf: (n) => `${n} av 4 stjärnor`,
-      comment: "Vill du säga något mer? (valfritt)",
       submit: "Skicka",
       sending: "Skickar…",
       done: "Tack!",
-      success: "Tack! Ditt betyg har skickats.",
+      success: "Tack! Ditt betyg har skickats. Vill du berätta mer? Skriv till mig via e-post eller LinkedIn.",
       missing: "Välj ett betyg först.",
       error: "Det gick inte att skicka. Försök igen eller mejla mig.",
     },
@@ -77,11 +76,10 @@ const copy = {
       title: "What do you think of the portfolio?",
       ratings: ["Very good", "Good", "So-so", "Poor"],
       starsOf: (n) => `${n} of 4 stars`,
-      comment: "Anything else you'd like to say? (optional)",
       submit: "Send",
       sending: "Sending…",
       done: "Thanks!",
-      success: "Thank you! Your rating has been sent.",
+      success: "Thank you! Your rating has been sent. Want to tell me more? Write to me by email or on LinkedIn.",
       missing: "Choose a rating first.",
       error: "It couldn't be sent. Try again or email me.",
     },
@@ -107,11 +105,10 @@ const copy = {
       title: "¿Qué te parece el portfolio?",
       ratings: ["Muy bueno", "Bueno", "Regular", "Malo"],
       starsOf: (n) => `${n} de 4 estrellas`,
-      comment: "¿Quieres añadir algo? (opcional)",
       submit: "Enviar",
       sending: "Enviando…",
       done: "¡Gracias!",
-      success: "¡Gracias! Tu valoración se ha enviado.",
+      success: "¡Gracias! Tu valoración se ha enviado. ¿Quieres contarme más? Escríbeme por correo o por LinkedIn.",
       missing: "Elige una valoración primero.",
       error: "No se ha podido enviar. Inténtalo de nuevo o escríbeme.",
     },
@@ -216,10 +213,6 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
             ))}
           </fieldset>
 
-          <div class="field" id="fb-comment-wrap" hidden>
-            <label for="fb-comment">{c.fb.comment}</label>
-            <textarea id="fb-comment" name="comment" rows="2"></textarea>
-          </div>
 
           <button class="btn" type="submit">{c.fb.submit}</button>
           <p class="form__status" id="feedback-status" role="status" aria-live="polite"></p>
@@ -232,15 +225,12 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
 <script define:vars={{ fb: fbClient }}>
   const form = document.getElementById("feedback-form");
   const status = document.getElementById("feedback-status");
-  const commentWrap = document.getElementById("fb-comment-wrap");
   if (form && status) {
     const button = form.querySelector("button[type=submit]");
     const radios = form.querySelectorAll("input[name=rating]");
 
-    // El comentario aparece solo cuando ya hay un betyg (no cambia el foco: WCAG 3.2.2)
     radios.forEach((r) =>
       r.addEventListener("change", () => {
-        if (commentWrap) commentWrap.hidden = false;
         if (status.textContent === fb.missing) status.textContent = "";
       })
     );
@@ -265,8 +255,6 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
         status.textContent = fb.success;
         button.textContent = fb.done; // estado final del Figma: "Tack!"
         radios.forEach((r) => (r.disabled = true));
-        const comment = form.querySelector("textarea");
-        if (comment) comment.disabled = true;
       } catch {
         status.textContent = fb.error;
         button.textContent = fb.submit;
@@ -291,7 +279,7 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
     max-width: calc(var(--content-max) + 2 * var(--gutter));
     margin-inline: auto;
   }
-  .kt :is(a, button, textarea):focus-visible {
+  .kt :is(a, button):focus-visible {
     outline: var(--focus-ring);
     outline-offset: var(--focus-offset);
   }
@@ -480,26 +468,6 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
     outline-offset: 2px;
   }
   .rating__opt:has(input:disabled) { cursor: default; }
-
-  .field {
-    display: grid;
-    gap: var(--space-2);
-  }
-  .field[hidden] { display: none; }
-  .field label {
-    font-weight: var(--weight-medium);
-    font-size: var(--text-card);
-  }
-  .field textarea {
-    width: 100%;
-    padding: var(--space-3) var(--space-4);
-    border: var(--border-thin) solid var(--color-border-card-hover);
-    border-radius: var(--radius-md);
-    background: rgb(255 255 255 / 0.04);
-    color: var(--color-text);
-    font: inherit;
-    resize: vertical;
-  }
 
   .btn {
     justify-self: start;
