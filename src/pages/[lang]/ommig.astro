@@ -2,15 +2,20 @@
 /**
  * Om mig — sistema nuevo (dic 2026), diseño de Nelson en Figma (bento).
  *
- * Estructura: presentación grande + 3 tarjetas de competencias + 1 hueco de detalle.
- * Al elegir una tarjeta, su contenido aparece en el hueco (escritorio)
- * o justo debajo de la tarjeta (móvil).
+ * Estructura: presentación grande + 4 recuadros iguales: 3 tarjetas de
+ * competencias y un cuarto hueco que en reposo está vacío. Al pasar el ratón
+ * por una tarjeta (o pulsarla) su contenido aparece en ese hueco (escritorio);
+ * en móvil se abre justo debajo de la tarjeta. Debajo: CV y "Utanför jobbet".
  *
  * Accesibilidad:
  *  - Cada tarjeta es un <button aria-expanded aria-controls>: patrón "disclosure".
  *    Sirve igual en escritorio y móvil (unas pestañas ARIA no permiten que el
  *    panel vaya pegado a su tarjeta en móvil). Solo hay un panel abierto a la vez.
- *  - Research abierta por defecto: el hueco nunca está vacío.
+ *  - Pasar el ratón solo previsualiza; clic, Enter o Espacio fijan la tarjeta
+ *    (aria-expanded) y volver a pulsar la cierra. Así funciona también con
+ *    teclado y pantalla táctil, que no tienen "hover".
+ *  - WCAG 1.4.13: el contenido se puede alcanzar con el ratón (no desaparece
+ *    al pasar de la tarjeta al panel), se cierra con Escape y no caduca.
  *  - Abrir un panel no mueve el foco ni la página.
  *  - Sin JavaScript se ven todos los paneles, cada uno debajo de su tarjeta.
  *  - Iconos y flechas aria-hidden; cada icono de "Utanför jobbet" lleva texto.
@@ -41,7 +46,6 @@ const copy = {
         count: "6 metoder",
         chips: ["Djupintervjuer", "Opportunity Solution Tree", "Assumption map", "Användbarhetstest", "Användarresor", "Workshops i FigJam"],
         text: "I Byråanalys (Fortnox) intervjuade jag sju byråägare och byråledare och testade den största risken med utvecklarna före hi-fi.",
-        stats: [{ v: "7", k: "intervjuade" }, { v: "5", k: "designers granskade" }],
       },
       {
         id: "design",
@@ -83,7 +87,6 @@ const copy = {
         count: "6 methods",
         chips: ["In-depth interviews", "Opportunity Solution Tree", "Assumption map", "Usability testing", "User journeys", "Workshops in FigJam"],
         text: "In Byråanalys (Fortnox) I interviewed seven agency owners and managers and tested the biggest risk with the developers before hi-fi.",
-        stats: [{ v: "7", k: "interviewed" }, { v: "5", k: "designers reviewed" }],
       },
       {
         id: "design",
@@ -125,7 +128,6 @@ const copy = {
         count: "6 métodos",
         chips: ["Entrevistas en profundidad", "Opportunity Solution Tree", "Mapa de supuestos", "Tests de usabilidad", "Recorridos de usuario", "Talleres en FigJam"],
         text: "En Byråanalys (Fortnox) entrevisté a siete propietarios y responsables de gestorías y probé el mayor riesgo con los desarrolladores antes de la alta fidelidad.",
-        stats: [{ v: "7", k: "entrevistados" }, { v: "5", k: "diseñadores revisaron" }],
       },
       {
         id: "design",
@@ -191,7 +193,7 @@ const ICONS = [
               type="button"
               class={`card card--${card.id}`}
               id={`om-btn-${card.id}`}
-              aria-expanded={i === 0 ? "true" : "false"}
+              aria-expanded="false"
               aria-controls={`om-panel-${card.id}`}
               data-card
             >
@@ -216,13 +218,6 @@ const ICONS = [
                   <p><a href={card.link.href}>{card.link.label}</a></p>
                 )}
               </div>
-              {card.stats && (
-                <dl class="stats">
-                  {card.stats.map((s) => (
-                    <div><dt>{s.k}</dt><dd>{s.v}</dd></div>
-                  ))}
-                </dl>
-              )}
             </section>
           </>
         ))}
@@ -253,25 +248,63 @@ const ICONS = [
 </BaseLayout>
 
 <script>
-  // Un solo panel abierto. Sin JS: todos visibles (CSS solo oculta con [data-enhanced]).
+  // Un solo panel visible a la vez. Sin JS: todos visibles.
   const bento = document.querySelector<HTMLElement>("[data-bento]");
   if (bento) {
     const buttons = [...bento.querySelectorAll<HTMLButtonElement>("[data-card]")];
-    const open = (btn: HTMLButtonElement) => {
+    const panelOf = (b: HTMLButtonElement) =>
+      document.getElementById(b.getAttribute("aria-controls") || "");
+    const canHover = window.matchMedia("(hover: hover) and (min-width: 80em)");
+
+    let pinned: HTMLButtonElement | null = null; // elegida con clic/teclado
+    let preview: HTMLButtonElement | null = null; // solo ratón encima
+    let hideTimer = 0;
+
+    const render = () => {
+      const shown = preview || pinned;
       buttons.forEach((b) => {
-        const on = b === btn;
-        b.setAttribute("aria-expanded", String(on));
-        const panel = document.getElementById(b.getAttribute("aria-controls") || "");
-        if (panel) panel.hidden = !on;
+        b.setAttribute("aria-expanded", String(b === pinned));
+        b.toggleAttribute("data-active", b === shown);
+        const panel = panelOf(b);
+        if (panel) panel.hidden = b !== shown;
       });
     };
-    buttons.forEach((b) =>
+
+    buttons.forEach((b) => {
       b.addEventListener("click", () => {
-        // Volver a pulsar la tarjeta abierta no la cierra: el hueco nunca queda vacío
-        if (b.getAttribute("aria-expanded") !== "true") open(b);
-      })
-    );
-    open(buttons.find((b) => b.getAttribute("aria-expanded") === "true") || buttons[0]);
+        pinned = pinned === b ? null : b;
+        preview = null;
+        render();
+      });
+      b.addEventListener("mouseenter", () => {
+        if (!canHover.matches) return;
+        clearTimeout(hideTimer);
+        preview = b;
+        render();
+      });
+      b.addEventListener("mouseleave", () => {
+        if (!canHover.matches) return;
+        // Margen para llegar al panel con el ratón sin que desaparezca
+        hideTimer = window.setTimeout(() => { preview = null; render(); }, 350);
+      });
+      const panel = panelOf(b);
+      panel?.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+      panel?.addEventListener("mouseleave", () => {
+        if (!canHover.matches) return;
+        hideTimer = window.setTimeout(() => { preview = null; render(); }, 350);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !(preview || pinned)) return;
+      const back = pinned;
+      preview = null;
+      pinned = null;
+      render();
+      if (back && bento.contains(document.activeElement)) back.focus();
+    });
+
+    render();
     bento.dataset.enhanced = "";
   }
 </script>
@@ -385,33 +418,35 @@ const ICONS = [
     place-items: center;
   }
   .card__arrow::before {
-    content: "→";
+    content: "↓";
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1;
   }
-  /* La flecha apunta hacia donde aparece el panel */
-  .card--research[aria-expanded="true"] .card__arrow::before { content: "↘"; }
-  .card--design[aria-expanded="true"] .card__arrow::before { content: "↓"; }
-  /* En móvil el panel se abre debajo: la flecha siempre apunta hacia abajo */
-  @media (max-width: 63.99em) {
-    .card .card__arrow::before,
-    .card[aria-expanded="true"] .card__arrow::before { content: "↓"; }
+
+  /* Escritorio: la flecha apunta al hueco donde aparece el contenido */
+  @media (min-width: 80em) {
+    [data-enhanced] .card--research .card__arrow::before { content: "↘"; }
+    [data-enhanced] .card--kod .card__arrow::before { content: "→"; }
+  }
+  /* Móvil: se abre debajo */
+  @media (max-width: 79.99em) {
+    .card[data-active] .card__arrow::before { content: "↑"; }
   }
 
   /* Colores al seleccionar (Figma de Nelson): turquesa, amarillo, naranja */
-  .card[aria-expanded="true"] { border-color: transparent; }
-  .card--research[aria-expanded="true"],
+  .card[data-active] { border-color: transparent; }
+  .card--research[data-active],
   .panel--research { background: var(--teal-800); color: var(--cream-50); }
-  .card--design[aria-expanded="true"],
+  .card--design[data-active],
   .panel--design { background: #ffcc00; color: var(--navy-900); }
-  .card--kod[aria-expanded="true"],
+  .card--kod[data-active],
   .panel--kod { background: var(--orange-500); color: var(--navy-900); }
-  .card--design[aria-expanded="true"] :is(.card__kicker, .card__count),
-  .card--kod[aria-expanded="true"] :is(.card__kicker, .card__count) { color: var(--navy-900); }
-  .card--research[aria-expanded="true"] .card__arrow { background: var(--cream-50); color: var(--teal-800); border-color: var(--cream-50); }
-  .card--design[aria-expanded="true"] .card__arrow,
-  .card--kod[aria-expanded="true"] .card__arrow { background: var(--navy-900); color: var(--cream-50); border-color: var(--navy-900); }
+  .card--design[data-active] :is(.card__kicker, .card__count),
+  .card--kod[data-active] :is(.card__kicker, .card__count) { color: var(--navy-900); }
+  .card--research[data-active] .card__arrow { background: var(--cream-50); color: var(--teal-800); border-color: var(--cream-50); }
+  .card--design[data-active] .card__arrow,
+  .card--kod[data-active] .card__arrow { background: var(--navy-900); color: var(--cream-50); border-color: var(--navy-900); }
 
   /* ── Paneles ── */
   .panel {
@@ -422,6 +457,10 @@ const ICONS = [
     gap: 1rem;
   }
   .panel[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enhanced] .panel:not([hidden]) { animation: om-open 0.25s var(--ease-out); }
+  }
+  @keyframes om-open { from { opacity: 0; transform: translateY(-0.5rem); } }
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -444,20 +483,6 @@ const ICONS = [
     font-weight: 600;
     text-underline-offset: 0.2em;
   }
-  .stats {
-    display: flex;
-    gap: 1.25rem;
-    margin-top: auto;
-  }
-  .stats div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 0.4rem; }
-  .stats dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: var(--weight-display);
-    font-size: 1.75rem;
-    line-height: 1;
-  }
-  .stats dt { font-size: 0.8125rem; }
 
   /* ── CV ── */
   .cv {
@@ -509,7 +534,7 @@ const ICONS = [
   }
   .life__list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
     gap: 1.25rem 0.75rem;
     list-style: none;
     padding: 0;
@@ -524,10 +549,10 @@ const ICONS = [
   .life__list svg { color: var(--mint-200); }
 
   /* ── Escritorio: bento de 4 columnas ── */
-  @media (min-width: 64em) {
+  @media (min-width: 80em) {
     .bento {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: minmax(17rem, auto) minmax(17rem, auto) auto;
+      grid-template-rows: 21rem 21rem auto;
     }
     .hero {
       grid-column: 1 / 3;
@@ -539,15 +564,20 @@ const ICONS = [
     .card--research { grid-column: 3; grid-row: 1; }
     .card--design { grid-column: 4; grid-row: 1; }
     .card--kod { grid-column: 3; grid-row: 2; }
-    /* Con JS: el panel abierto ocupa siempre el cuarto hueco */
-    [data-enhanced] .panel { grid-column: 4; grid-row: 2; }
-    /* Los paneles cerrados siguen ocupando el hueco (invisibles y fuera del
-       árbol de accesibilidad): la fila mide lo que el panel más alto y la
-       página no salta al cambiar de tarjeta. */
-    [data-enhanced] .panel[hidden] { display: flex; visibility: hidden; }
+    /* Con JS: el contenido aparece en el cuarto hueco, del mismo tamaño */
+    [data-enhanced] .panel {
+      grid-column: 4;
+      grid-row: 2;
+      gap: 0.625rem;
+      padding: 1.125rem;
+      overflow: hidden;
+    }
+    [data-enhanced] .panel .chips { gap: 0.3rem; }
+    [data-enhanced] .panel .chips li { font-size: 0.8125rem; padding: 0.15rem 0.55rem; }
+    [data-enhanced] .panel .panel__evidence { font-size: 0.875rem; line-height: 1.4; }
     .cv { grid-column: 1; grid-row: 3; }
     .life {
-      grid-column: 2 / 5;
+      grid-column: 2 / -1;
       grid-row: 3;
       grid-template-columns: 1fr auto;
       align-items: center;
