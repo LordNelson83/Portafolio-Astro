@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import UnderConstruction from "../../../components/UnderConstruction.astro";
 import { getLangPaths, useTranslations } from "../../../i18n/utils";
 import CrossMediaIsland from "../../../components/bakgrund/CrossMediaIsland";
 import "../../../pagesCSS/CrossMedia.css";
@@ -15,5 +16,6 @@ const cm = t("crossmedia");
 ---
 
 <BaseLayout lang={lang} isHome={false} title={"Cross Media — Nelson Peña"}>
+  <UnderConstruction lang={lang} />
   <CrossMediaIsland cm={cm} lang={lang} client:load />
 </BaseLayout>

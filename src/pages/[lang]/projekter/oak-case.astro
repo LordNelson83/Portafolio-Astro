@@ -1,5 +1,6 @@
 ﻿---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import UnderConstruction from "../../../components/UnderConstruction.astro";
 import { getLangPaths, useTranslations } from "../../../i18n/utils";
 import OakCaseIsland from "../../../components/OakCaseIsland";
 import "../../../pagesCSS/OakCase.css";
@@ -82,6 +83,7 @@ const oakData = {
 ---
 
 <BaseLayout lang={lang} isHome={false} title={"OAK 3D Gymplanerare — Nelson Peña"}>
+  <UnderConstruction lang={lang} />
   <OakCaseIsland oakData={oakData} lang={lang} client:load />
 </BaseLayout>
 

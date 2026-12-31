@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import UnderConstruction from "../../../components/UnderConstruction.astro";
 import { getLangPaths, useTranslations } from "../../../i18n/utils";
 import ThreeDPrintIsland from "../../../components/bakgrund/ThreeDPrintIsland";
 import "../../../pagesCSS/ThreeDPrint.css";
@@ -15,6 +16,7 @@ const td = t("threedprint");
 ---
 
 <BaseLayout lang={lang} isHome={false} title={"3D Print — Nelson Peña"}>
+  <UnderConstruction lang={lang} />
   <ThreeDPrintIsland td={td} lang={lang} client:load />
 </BaseLayout>
 

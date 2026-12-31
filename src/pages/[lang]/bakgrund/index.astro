@@ -6,6 +6,7 @@
  * Ya usa el sistema nuevo (tokens + Fraunces/DM Sans).
  */
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import UnderConstruction from "../../../components/UnderConstruction.astro";
 import { getLangPaths } from "../../../i18n/utils";
 
 export function getStaticPaths() {
@@ -47,6 +48,7 @@ const c = copy!;
 ---
 
 <BaseLayout lang={lang} title={`${c.title} — Nelson Peña`}>
+  <UnderConstruction lang={lang} />
   <div class="bg-page">
     <p class="bg-label">Nelson Peña</p>
     <h1>{c.title}</h1>

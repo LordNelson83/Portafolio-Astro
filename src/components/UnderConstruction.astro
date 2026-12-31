@@ -1,0 +1,96 @@
+---
+/**
+ * Aviso "página en reconstrucción" para las páginas que aún no están en el
+ * sistema nuevo (Gymplanerare/OAK y Bakgrund). Va como primer hijo de <main>,
+ * así queda justo debajo del menú. Es un <aside> con nombre accesible: no es
+ * una alerta (no interrumpe al lector de pantalla), pero se puede encontrar
+ * como región.
+ */
+interface Props { lang: string }
+const { lang } = Astro.props;
+
+const t = {
+  sv: {
+    name: "Sidan byggs om",
+    label: "Under ombyggnad",
+    text: "Den här sidan kommer från min tidigare portfolio och flyttas just nu till den nya designen.",
+    link: "Se hur jag arbetar i dag i Byråanalys",
+  },
+  en: {
+    name: "Page being rebuilt",
+    label: "Being rebuilt",
+    text: "This page comes from my previous portfolio and is being moved to the new design.",
+    link: "See how I work today in Byråanalys",
+  },
+  es: {
+    name: "Página en reconstrucción",
+    label: "En reconstrucción",
+    text: "Esta página viene de mi portfolio anterior y la estoy pasando al diseño nuevo.",
+    link: "Mira cómo trabajo hoy en Byråanalys",
+  },
+}[lang as "sv" | "en" | "es"] ?? {
+  name: "Sidan byggs om", label: "Under ombyggnad",
+  text: "Den här sidan kommer från min tidigare portfolio och flyttas just nu till den nya designen.",
+  link: "Se hur jag arbetar i dag i Byråanalys",
+};
+---
+
+<aside class="uc" aria-label={t.name}>
+  <div class="uc__inner">
+    <p class="uc__label"><span class="uc__dot" aria-hidden="true"></span>{t.label}</p>
+    <p class="uc__text">
+      {t.text}{" "}
+      <a href={`/${lang}/projekter/byraanalys`}>{t.link} <span aria-hidden="true">→</span></a>
+    </p>
+  </div>
+</aside>
+
+<style>
+  .uc {
+    background: #121b1e;
+    border-bottom: 1px solid rgb(255 112 34 / 0.5);
+    color: var(--cream-50);
+    font-family: var(--font-body);
+  }
+  .uc__inner {
+    max-width: calc(var(--content-max) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 0.875rem var(--gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+  }
+  .uc__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange-300);
+  }
+  .uc__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--orange-500);
+  }
+  .uc__text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: rgb(248 251 238 / 0.85);
+  }
+  .uc__text a {
+    color: var(--cream-50);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+  .uc__text a:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+</style>
