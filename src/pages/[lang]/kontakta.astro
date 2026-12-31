@@ -44,7 +44,8 @@ const copy = {
     newTab: "öppnas i ny flik",
     fb: {
       label: "Feedback",
-      title: "Vad tycker du om portfolion?",
+      intro: "Jag behandlar portfolion som en produkt och förbättrar den löpande.",
+      title: "Hur upplevde du portfolion?",
       ratings: ["Mycket bra", "Bra", "Sådär", "Dålig"],
       starsOf: (n) => `${n} av 4 stjärnor`,
       submit: "Skicka",
@@ -73,7 +74,8 @@ const copy = {
     newTab: "opens in a new tab",
     fb: {
       label: "Feedback",
-      title: "What do you think of the portfolio?",
+      intro: "I treat this portfolio as a product and keep improving it.",
+      title: "How did you find the portfolio?",
       ratings: ["Very good", "Good", "So-so", "Poor"],
       starsOf: (n) => `${n} of 4 stars`,
       submit: "Send",
@@ -102,7 +104,8 @@ const copy = {
     newTab: "se abre en una pestaña nueva",
     fb: {
       label: "Feedback",
-      title: "¿Qué te parece el portfolio?",
+      intro: "Trato este portfolio como un producto y lo mejoro de forma continua.",
+      title: "¿Qué te ha parecido el portfolio?",
       ratings: ["Muy bueno", "Bueno", "Regular", "Malo"],
       starsOf: (n) => `${n} de 4 estrellas`,
       submit: "Enviar",
@@ -137,7 +140,7 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
 <BaseLayout lang={lang} isHome={false} title={c.title}>
   <div class="kt">
     <div class="wrap kt__grid">
-      <!-- ═══ Izquierda: intro + canales ═══ -->
+      <!-- ═══ Izquierda: intro ═══ -->
       <div class="kt__main">
         <p class="label">{c.label}</p>
         <h1 class="h1">{c.h1}</h1>
@@ -150,7 +153,10 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
             </div>
           ))}
         </dl>
+      </div>
 
+      <!-- ═══ Derecha: canales (la acción principal) ═══ -->
+      <div class="kt__channels">
         <h2 class="label links-h">{c.linksLabel}</h2>
         <ul class="links" role="list">
           {links.map((l) => (
@@ -177,10 +183,13 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
         </ul>
       </div>
 
-      <!-- ═══ Derecha: feedback con estrellas ═══ -->
+      <!-- ═══ Feedback: secundario, debajo de los canales ═══ -->
       <section class="fb" aria-labelledby="fb-h">
-        <p class="fb__eyebrow">{c.fb.label}</p>
-        <h2 id="fb-h" class="fb__title">{c.fb.title}</h2>
+        <div class="fb__intro">
+          <p class="label">{c.fb.label}</p>
+          <h2 id="fb-h" class="fb__title">{c.fb.title}</h2>
+          <p class="fb__lead">{c.fb.intro}</p>
+        </div>
 
         <form
           name="portfolio-feedback"
@@ -203,7 +212,7 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
                 <input class="visually-hidden" type="radio" name="rating" value={s.value} required />
                 <span class="rating__stars" aria-hidden="true">
                   {Array.from({ length: s.value }).map(() => (
-                    <svg viewBox="0 0 24 24" width="44" height="44" focusable="false"><path d={STAR} /></svg>
+                    <svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d={STAR} /></svg>
                   ))}
                 </span>
                 <span class="rating__text">
@@ -300,7 +309,7 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
   }
   @media (min-width: 60em) {
     .kt__grid {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: clamp(3rem, 6vw, 6rem);
       align-items: start;
     }
@@ -502,5 +511,67 @@ const STAR = "M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.27l-6.18 3.24L7 13
 
   @media (prefers-reduced-motion: reduce) {
     .rating__stars svg, .link-card { transition: none; }
+  }
+
+  /* ══ Feedback discreto (dic 2026): señal de cómo trabajo, no protagonista ══ */
+  .kt__channels .links-h { margin-top: 0; }
+  /* E-post y CV a todo el ancho: la dirección cabe en una línea y el CV destaca */
+  @media (min-width: 36em) {
+    .links > li:first-child,
+    .links > li:last-child { grid-column: 1 / -1; }
+  }
+  @media (min-width: 60em) {
+    .kt__channels { padding-top: 0.5rem; }
+  }
+  .fb {
+    grid-column: 1 / -1;
+    padding: var(--space-6) 0 0;
+    border-top: var(--border-thin) solid var(--color-rule);
+    border-left: 0;
+    display: grid;
+    gap: var(--space-4) var(--space-8);
+  }
+  @media (min-width: 60em) {
+    .fb {
+      padding-left: 0;
+      border-left: 0;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
+    }
+  }
+  .fb__title {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    margin-top: var(--space-2);
+  }
+  .fb__lead {
+    margin-top: var(--space-2);
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+    max-width: 40ch;
+  }
+  .fb .form {
+    margin-top: 0;
+    gap: var(--space-3);
+    grid-template-columns: 1fr;
+  }
+  .fb .rating {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .fb .rating__opt {
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-3);
+    border-color: rgb(248 251 238 / 0.14);
+  }
+  .fb .rating__stars { width: auto; }
+  .fb .rating__text { font-size: 0.9375rem; }
+  .fb .btn {
+    font-size: 1rem;
+    width: auto;
+    min-height: 2.75rem;
+    padding: 0 var(--space-6);
   }
 </style>
