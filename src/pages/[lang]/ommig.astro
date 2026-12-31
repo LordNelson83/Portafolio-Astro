@@ -1,36 +1,572 @@
 ﻿---
+/**
+ * Om mig — sistema nuevo (dic 2026), diseño de Nelson en Figma (bento).
+ *
+ * Estructura: presentación grande + 3 tarjetas de competencias + 1 hueco de detalle.
+ * Al elegir una tarjeta, su contenido aparece en el hueco (escritorio)
+ * o justo debajo de la tarjeta (móvil).
+ *
+ * Accesibilidad:
+ *  - Cada tarjeta es un <button aria-expanded aria-controls>: patrón "disclosure".
+ *    Sirve igual en escritorio y móvil (unas pestañas ARIA no permiten que el
+ *    panel vaya pegado a su tarjeta en móvil). Solo hay un panel abierto a la vez.
+ *  - Research abierta por defecto: el hueco nunca está vacío.
+ *  - Abrir un panel no mueve el foco ni la página.
+ *  - Sin JavaScript se ven todos los paneles, cada uno debajo de su tarjeta.
+ *  - Iconos y flechas aria-hidden; cada icono de "Utanför jobbet" lleva texto.
+ *  - Sin animaciones con prefers-reduced-motion.
+ */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getLangPaths, useTranslations } from "../../i18n/utils";
-import OmMigIsland from "../../components/OmMigIsland";
-import "../../pagesCSS/OmMig.css";
+import { getLangPaths } from "../../i18n/utils";
 
 export function getStaticPaths() {
   return getLangPaths();
 }
 
 const { lang } = Astro.params;
-const t = useTranslations(lang);
 
-const aboutData = {
-  greeting:    t("about", "greeting"),
-  h1a:         t("about", "h1a"),
-  sub:         t("about", "sub"),
-  p1:          t("about", "p1"),
-  p2:          t("about", "p2"),
-  p3:          t("about", "p3"),
-  certTitle:   t("about", "certTitle"),
-  certLabel:   t("about", "certLabel"),
-  certDate:    t("about", "certDate"),
-  skillsTitle: t("about", "skillsTitle"),
-  aiTitle:     t("about", "aiTitle"),
-  legendTitle: t("about", "legendTitle"),
-  legend:      t("about", "legend"),
-  // Enlace a la página secundaria con el trabajo anterior a UX
-  bgHref:      "/" + lang + "/bakgrund",
-  bgLabel:     { sv: "Min bakgrund inom grafisk produktion, cross media och 3D-print", en: "My background in graphic production, cross media and 3D printing", es: "Mi trayectoria en producción gráfica, cross media e impresión 3D" }[lang],
+const copy = {
+  sv: {
+    title: "Om mig — Nelson Peña",
+    label: "Om mig",
+    h1: "Hej! Jag är Nelson.",
+    lead: "UX/Product Designer i Stockholm med fokus på research och tillgänglig design.",
+    cardsLabel: "Vad jag kan",
+    evidence: "Så har jag använt det",
+    cards: [
+      {
+        id: "research",
+        kicker: "01 · Research först",
+        title: "Research och discovery",
+        count: "6 metoder",
+        chips: ["Djupintervjuer", "Opportunity Solution Tree", "Assumption map", "Användbarhetstest", "Användarresor", "Workshops i FigJam"],
+        text: "I Byråanalys (Fortnox) intervjuade jag sju byråägare och byråledare och testade den största risken med utvecklarna före hi-fi.",
+        stats: [{ v: "7", k: "intervjuade" }, { v: "5", k: "designers granskade" }],
+      },
+      {
+        id: "design",
+        kicker: "02 · Tillgänglighet från början",
+        title: "Design och WCAG 2.2",
+        count: "10 verktyg och tester",
+        chips: ["Figma", "Auto Layout", "Komponenter och varianter", "Designsystem", "Tangentbordstest", "Skärmläsare (NVDA)", "Zoom och reflow", "Kontrast och färg"],
+        text: "Diplom i digital tillgänglighet och inkluderande design (Chas Academy och Axess Lab, 2025).",
+        link: { href: "/diplom-ixnfb-jnquj-295287-6380-xpc2.pdf", label: "Visa diplomet (PDF)" },
+      },
+      {
+        id: "kod",
+        kicker: "03 · Jag förstår koden",
+        title: "Kod och AI",
+        count: "10 verktyg",
+        chips: ["HTML", "CSS", "JavaScript", "React", "Astro", "GitHub", "Netlify", "Claude", "Gemini och NotebookLM", "Google Stitch"],
+        text: "Jag har läst frontendutveckling på Chas Academy och bygger den här portfolion i Astro.",
+      },
+    ],
+    cvLabel: "CV",
+    cvTitle: "Hela bilden på en sida",
+    cvBtn: "Ladda ner CV (PDF)",
+    lifeLabel: "Utanför jobbet",
+    quote: "Jag simmar för att det är en av de bästa träningsformerna som finns.",
+    life: ["Simning", "Löpning", "Träning", "Familj"],
+  },
+  en: {
+    title: "About me — Nelson Peña",
+    label: "About me",
+    h1: "Hi! I'm Nelson.",
+    lead: "UX/Product Designer in Stockholm, focused on research and accessible design.",
+    cardsLabel: "What I do",
+    evidence: "How I have used it",
+    cards: [
+      {
+        id: "research",
+        kicker: "01 · Research first",
+        title: "Research and discovery",
+        count: "6 methods",
+        chips: ["In-depth interviews", "Opportunity Solution Tree", "Assumption map", "Usability testing", "User journeys", "Workshops in FigJam"],
+        text: "In Byråanalys (Fortnox) I interviewed seven agency owners and managers and tested the biggest risk with the developers before hi-fi.",
+        stats: [{ v: "7", k: "interviewed" }, { v: "5", k: "designers reviewed" }],
+      },
+      {
+        id: "design",
+        kicker: "02 · Accessibility from the start",
+        title: "Design and WCAG 2.2",
+        count: "10 tools and tests",
+        chips: ["Figma", "Auto Layout", "Components and variants", "Design systems", "Keyboard testing", "Screen reader (NVDA)", "Zoom and reflow", "Contrast and colour"],
+        text: "Diploma in digital accessibility and inclusive design (Chas Academy and Axess Lab, 2025).",
+        link: { href: "/diplom-ixnfb-jnquj-295287-6380-xpc2.pdf", label: "View the diploma (PDF)" },
+      },
+      {
+        id: "kod",
+        kicker: "03 · I understand the code",
+        title: "Code and AI",
+        count: "10 tools",
+        chips: ["HTML", "CSS", "JavaScript", "React", "Astro", "GitHub", "Netlify", "Claude", "Gemini and NotebookLM", "Google Stitch"],
+        text: "I studied front-end development at Chas Academy and build this portfolio in Astro.",
+      },
+    ],
+    cvLabel: "CV",
+    cvTitle: "The whole picture on one page",
+    cvBtn: "Download CV (PDF)",
+    lifeLabel: "Outside work",
+    quote: "I swim because it is one of the best forms of exercise there is.",
+    life: ["Swimming", "Running", "Training", "Family"],
+  },
+  es: {
+    title: "Sobre mí — Nelson Peña",
+    label: "Sobre mí",
+    h1: "¡Hola! Soy Nelson.",
+    lead: "UX/Product Designer en Estocolmo, centrado en la investigación y el diseño accesible.",
+    cardsLabel: "Lo que sé hacer",
+    evidence: "Cómo lo he usado",
+    cards: [
+      {
+        id: "research",
+        kicker: "01 · Primero, investigar",
+        title: "Research y discovery",
+        count: "6 métodos",
+        chips: ["Entrevistas en profundidad", "Opportunity Solution Tree", "Mapa de supuestos", "Tests de usabilidad", "Recorridos de usuario", "Talleres en FigJam"],
+        text: "En Byråanalys (Fortnox) entrevisté a siete propietarios y responsables de gestorías y probé el mayor riesgo con los desarrolladores antes de la alta fidelidad.",
+        stats: [{ v: "7", k: "entrevistados" }, { v: "5", k: "diseñadores revisaron" }],
+      },
+      {
+        id: "design",
+        kicker: "02 · Accesibilidad desde el inicio",
+        title: "Diseño y WCAG 2.2",
+        count: "10 herramientas y pruebas",
+        chips: ["Figma", "Auto Layout", "Componentes y variantes", "Sistemas de diseño", "Pruebas con teclado", "Lector de pantalla (NVDA)", "Zoom y reflow", "Contraste y color"],
+        text: "Diploma en accesibilidad digital y diseño inclusivo (Chas Academy y Axess Lab, 2025).",
+        link: { href: "/diplom-ixnfb-jnquj-295287-6380-xpc2.pdf", label: "Ver el diploma (PDF)" },
+      },
+      {
+        id: "kod",
+        kicker: "03 · Entiendo el código",
+        title: "Código e IA",
+        count: "10 herramientas",
+        chips: ["HTML", "CSS", "JavaScript", "React", "Astro", "GitHub", "Netlify", "Claude", "Gemini y NotebookLM", "Google Stitch"],
+        text: "He estudiado desarrollo front-end en Chas Academy y construyo este portfolio en Astro.",
+      },
+    ],
+    cvLabel: "CV",
+    cvTitle: "Todo en una página",
+    cvBtn: "Descargar CV (PDF)",
+    lifeLabel: "Fuera del trabajo",
+    quote: "Nado porque es uno de los mejores ejercicios que existen.",
+    life: ["Natación", "Correr", "Entrenar", "Familia"],
+  },
 };
+const c = copy[lang as keyof typeof copy] ?? copy.sv;
+const cv = { sv: "/CV_Nelson_Pena.pdf", en: "/Nelson_Pena_CV_English.pdf", es: "/Nelson_Pena_CV_Español.pdf" }[lang as "sv" | "en" | "es"] ?? "/CV_Nelson_Pena.pdf";
+
+const ICONS = [
+  // simning
+  '<circle cx="22" cy="9" r="3"/><path d="M6 17l7-5 5 4 4-2"/><path d="M3 23c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2"/><path d="M3 28c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2"/>',
+  // löpning
+  '<circle cx="19" cy="5" r="3"/><path d="M8 13l6-3 5 3-3 7 5 4v6"/><path d="M16 20l-4 5H6"/><path d="M19 13l4 3h4"/>',
+  // träning
+  '<path d="M10 16h12"/><rect x="5" y="10" width="5" height="12" rx="1.5"/><rect x="22" y="10" width="5" height="12" rx="1.5"/><path d="M2 14v4M30 14v4"/>',
+  // familj
+  '<path d="M16 27s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 27 13c0 7.5-11 14-11 14z"/>',
+];
 ---
 
-<BaseLayout lang={lang} isHome={false} title={"Om mig — Nelson Peña"}>
-  <OmMigIsland aboutData={aboutData} client:load />
+<BaseLayout lang={lang} isHome={false} title={c.title}>
+  <div class="om">
+    <div class="wrap">
+      <div class="bento" data-bento>
+        <!-- ═══ Presentación ═══ -->
+        <section class="hero" aria-labelledby="om-h1">
+          <img src="/images/me.webp" alt="" width="640" height="800" decoding="async" />
+          <div class="hero__text">
+            <p class="label">{c.label}</p>
+            <h1 id="om-h1">{c.h1}</h1>
+            <p class="lead">{c.lead}</p>
+          </div>
+        </section>
+
+        <h2 class="visually-hidden">{c.cardsLabel}</h2>
+
+        <!-- ═══ Tarjetas + paneles (orden del DOM = orden en móvil) ═══ -->
+        {c.cards.map((card, i) => (
+          <>
+            <button
+              type="button"
+              class={`card card--${card.id}`}
+              id={`om-btn-${card.id}`}
+              aria-expanded={i === 0 ? "true" : "false"}
+              aria-controls={`om-panel-${card.id}`}
+              data-card
+            >
+              <span class="card__kicker">{card.kicker}</span>
+              <span class="card__title">{card.title}</span>
+              <span class="card__count">{card.count}</span>
+              <span class="card__arrow" aria-hidden="true"></span>
+            </button>
+            <section
+              class={`panel panel--${card.id}`}
+              id={`om-panel-${card.id}`}
+              aria-labelledby={`om-btn-${card.id}`}
+              data-panel
+            >
+              <ul class="chips" role="list">
+                {card.chips.map((chip) => <li>{chip}</li>)}
+              </ul>
+              <div class="panel__evidence">
+                <p class="panel__label">{c.evidence}</p>
+                <p>{card.text}</p>
+                {card.link && (
+                  <p><a href={card.link.href}>{card.link.label}</a></p>
+                )}
+              </div>
+              {card.stats && (
+                <dl class="stats">
+                  {card.stats.map((s) => (
+                    <div><dt>{s.k}</dt><dd>{s.v}</dd></div>
+                  ))}
+                </dl>
+              )}
+            </section>
+          </>
+        ))}
+
+        <!-- ═══ CV ═══ -->
+        <section class="cv" aria-labelledby="om-cv-h">
+          <p class="label">{c.cvLabel}</p>
+          <h2 id="om-cv-h" class="cv__title">{c.cvTitle}</h2>
+          <a class="btn" href={cv} download>{c.cvBtn} <span aria-hidden="true">↓</span></a>
+        </section>
+
+        <!-- ═══ Utanför jobbet ═══ -->
+        <section class="life" aria-labelledby="om-life-h">
+          <h2 id="om-life-h" class="label">{c.lifeLabel}</h2>
+          <blockquote class="life__quote"><p>”{c.quote}”</p></blockquote>
+          <ul class="life__list" role="list">
+            {c.life.map((name, i) => (
+              <li>
+                <svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICONS[i]} />
+                <span>{name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
 </BaseLayout>
+
+<script>
+  // Un solo panel abierto. Sin JS: todos visibles (CSS solo oculta con [data-enhanced]).
+  const bento = document.querySelector<HTMLElement>("[data-bento]");
+  if (bento) {
+    const buttons = [...bento.querySelectorAll<HTMLButtonElement>("[data-card]")];
+    const open = (btn: HTMLButtonElement) => {
+      buttons.forEach((b) => {
+        const on = b === btn;
+        b.setAttribute("aria-expanded", String(on));
+        const panel = document.getElementById(b.getAttribute("aria-controls") || "");
+        if (panel) panel.hidden = !on;
+      });
+    };
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        // Volver a pulsar la tarjeta abierta no la cierra: el hueco nunca queda vacío
+        if (b.getAttribute("aria-expanded") !== "true") open(b);
+      })
+    );
+    open(buttons.find((b) => b.getAttribute("aria-expanded") === "true") || buttons[0]);
+    bento.dataset.enhanced = "";
+  }
+</script>
+
+<style>
+  .om {
+    background: var(--color-bg-page);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    min-height: 100svh;
+  }
+  .wrap {
+    max-width: calc(var(--content-max) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: clamp(1.5rem, 0.5rem + 2.5vw, 3rem) var(--gutter) 4rem;
+  }
+  .label,
+  .card__kicker,
+  .panel__label {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .om :is(a, button):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ── Rejilla: apilada en móvil ── */
+  .bento {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* ── Presentación ── */
+  .hero {
+    display: grid;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--mint-200);
+    color: var(--navy-900);
+  }
+  .hero img {
+    width: 100%;
+    height: 16rem;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .hero__text {
+    padding: 2rem 1.75rem;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: clamp(2.5rem, 1.5rem + 2.5vw, 3.25rem);
+    line-height: 1.02;
+    margin-block: 0.75rem 1rem;
+  }
+  .lead {
+    font-size: 1.125rem;
+    line-height: 1.45;
+    font-weight: var(--weight-medium);
+    max-width: 28ch;
+  }
+
+  /* ── Tarjetas ── */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 9.5rem;
+    padding: 1.5rem;
+    text-align: left;
+    font: inherit;
+    color: var(--color-text);
+    background: #121b1e;
+    border: 1px solid rgb(248 251 238 / 0.14);
+    border-radius: 22px;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .card:hover { border-color: rgb(248 251 238 / 0.45); }
+  .card__kicker {
+    color: var(--mint-200);
+    padding-right: 3.5rem;
+  }
+  .card__title {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+  .card__count {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: rgb(248 251 238 / 0.8);
+  }
+  .card__arrow {
+    position: absolute;
+    top: 1.125rem;
+    right: 1.125rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  .card__arrow::before {
+    content: "→";
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  /* La flecha apunta hacia donde aparece el panel */
+  .card--research[aria-expanded="true"] .card__arrow::before { content: "↘"; }
+  .card--design[aria-expanded="true"] .card__arrow::before { content: "↓"; }
+  /* En móvil el panel se abre debajo: la flecha siempre apunta hacia abajo */
+  @media (max-width: 63.99em) {
+    .card .card__arrow::before,
+    .card[aria-expanded="true"] .card__arrow::before { content: "↓"; }
+  }
+
+  /* Colores al seleccionar (Figma de Nelson): turquesa, amarillo, naranja */
+  .card[aria-expanded="true"] { border-color: transparent; }
+  .card--research[aria-expanded="true"],
+  .panel--research { background: var(--teal-800); color: var(--cream-50); }
+  .card--design[aria-expanded="true"],
+  .panel--design { background: #ffcc00; color: var(--navy-900); }
+  .card--kod[aria-expanded="true"],
+  .panel--kod { background: var(--orange-500); color: var(--navy-900); }
+  .card--design[aria-expanded="true"] :is(.card__kicker, .card__count),
+  .card--kod[aria-expanded="true"] :is(.card__kicker, .card__count) { color: var(--navy-900); }
+  .card--research[aria-expanded="true"] .card__arrow { background: var(--cream-50); color: var(--teal-800); border-color: var(--cream-50); }
+  .card--design[aria-expanded="true"] .card__arrow,
+  .card--kod[aria-expanded="true"] .card__arrow { background: var(--navy-900); color: var(--cream-50); border-color: var(--navy-900); }
+
+  /* ── Paneles ── */
+  .panel {
+    border-radius: 22px;
+    padding: 1.375rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .panel[hidden] { display: none; }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    list-style: none;
+    padding: 0;
+  }
+  .chips li {
+    font-size: 0.875rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+  }
+  .panel__evidence { font-size: 0.9375rem; line-height: 1.5; }
+  .panel__label { margin-bottom: 0.25rem; font-size: 0.6875rem; }
+  .panel__evidence a {
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+  .stats {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: auto;
+  }
+  .stats div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 0.4rem; }
+  .stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+  .stats dt { font-size: 0.8125rem; }
+
+  /* ── CV ── */
+  .cv {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 2px solid var(--orange-500);
+    border-radius: 22px;
+    background: rgb(255 112 34 / 0.12);
+  }
+  .cv .label { color: var(--orange-300); }
+  .cv__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: 1.375rem;
+    margin-block: 0.5rem 1.25rem;
+  }
+  .btn {
+    margin-top: auto;
+    align-self: flex-start;
+    min-height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: var(--orange-500);
+    color: var(--navy-900);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--orange-300); }
+
+  /* ── Utanför jobbet ── */
+  .life {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid rgb(248 251 238 / 0.14);
+    border-radius: 22px;
+    background: #121b1e;
+  }
+  .life .label { color: var(--mint-200); }
+  .life__quote p {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 0.8vw, 1.5rem);
+    line-height: 1.25;
+    max-width: 30ch;
+  }
+  .life__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+    gap: 1.25rem 0.75rem;
+    list-style: none;
+    padding: 0;
+  }
+  .life__list li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .life__list svg { color: var(--mint-200); }
+
+  /* ── Escritorio: bento de 4 columnas ── */
+  @media (min-width: 64em) {
+    .bento {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: minmax(17rem, auto) minmax(17rem, auto) auto;
+    }
+    .hero {
+      grid-column: 1 / 3;
+      grid-row: 1 / 3;
+      grid-template-columns: 44% 1fr;
+    }
+    .hero img { height: 100%; }
+    .hero__text { padding: 2.25rem 2rem; }
+    .card--research { grid-column: 3; grid-row: 1; }
+    .card--design { grid-column: 4; grid-row: 1; }
+    .card--kod { grid-column: 3; grid-row: 2; }
+    /* Con JS: el panel abierto ocupa siempre el cuarto hueco */
+    [data-enhanced] .panel { grid-column: 4; grid-row: 2; }
+    /* Los paneles cerrados siguen ocupando el hueco (invisibles y fuera del
+       árbol de accesibilidad): la fila mide lo que el panel más alto y la
+       página no salta al cambiar de tarjeta. */
+    [data-enhanced] .panel[hidden] { display: flex; visibility: hidden; }
+    .cv { grid-column: 1; grid-row: 3; }
+    .life {
+      grid-column: 2 / 5;
+      grid-row: 3;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: 2rem;
+    }
+    .life .label { grid-column: 1 / -1; }
+    .life__list { grid-template-columns: repeat(4, 4.75rem); }
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+  }
+</style>
