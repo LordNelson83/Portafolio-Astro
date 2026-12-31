@@ -1,0 +1,96 @@
+---
+/**
+ * Pie de página común (dic 2026).
+ * - El año se genera al publicar y además se actualiza en el navegador,
+ *   así cambia a 2027 el 1 de enero aunque no se haya vuelto a publicar.
+ * - <footer> real: el lector de pantalla lo anuncia como "información de contenido".
+ */
+interface Props { lang: string }
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+const EMAIL = "nelsonpenna83@gmail.com";
+
+const t = {
+  sv: { role: "UX/Product Designer · Stockholm", nav: "Kontakt", email: "E-post", cv: "Ladda ner CV", newTab: "öppnas i ny flik", cvFile: "/CV_Nelson_Pena.pdf" },
+  en: { role: "UX/Product Designer · Stockholm", nav: "Contact", email: "Email", cv: "Download CV", newTab: "opens in a new tab", cvFile: "/Nelson_Pena_CV_English.pdf" },
+  es: { role: "UX/Product Designer · Estocolmo", nav: "Contacto", email: "Correo", cv: "Descargar CV", newTab: "se abre en una pestaña nueva", cvFile: "/Nelson_Pena_CV_Español.pdf" },
+}[lang as "sv" | "en" | "es"] ?? { role: "UX/Product Designer · Stockholm", nav: "Kontakt", email: "E-post", cv: "Ladda ner CV", newTab: "öppnas i ny flik", cvFile: "/CV_Nelson_Pena.pdf" };
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__copy">
+      © <span data-year>{year}</span> Nelson Peña <span class="site-footer__role">· {t.role}</span>
+    </p>
+    <nav aria-label={t.nav}>
+      <ul class="site-footer__links" role="list">
+        <li><a href={`mailto:${EMAIL}`}>{t.email}</a></li>
+        <li>
+          <a href="https://www.linkedin.com/in/nelson-pe%C3%B1a-21881412a/" target="_blank" rel="noopener noreferrer">
+            LinkedIn<span class="visually-hidden"> ({t.newTab})</span>
+          </a>
+        </li>
+        <li><a href={t.cvFile} download>{t.cv} <span aria-hidden="true">↓</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<script is:inline>
+  document.querySelectorAll("[data-year]").forEach((el) => {
+    el.textContent = String(new Date().getFullYear());
+  });
+</script>
+
+<style>
+  .site-footer {
+    background: var(--color-bg-page);
+    border-top: 1px solid var(--color-rule);
+    color: rgb(248 251 238 / 0.8);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+  }
+  .site-footer__inner {
+    max-width: calc(var(--content-max) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 1.5rem var(--gutter) 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+  }
+  .site-footer__copy { margin: 0; }
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-footer__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    color: var(--cream-50);
+    text-decoration: underline;
+    text-decoration-color: rgb(248 251 238 / 0.35);
+    text-underline-offset: 0.25em;
+  }
+  .site-footer__links a:hover { text-decoration-color: var(--orange-500); }
+  .site-footer__links a:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

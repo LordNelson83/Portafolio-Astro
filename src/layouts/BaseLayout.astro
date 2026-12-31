@@ -1,5 +1,6 @@
 ﻿---
 import Navbar from "../components/Navbar";
+import SiteFooter from "../components/SiteFooter.astro";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/dm-mono/400.css";
@@ -47,6 +48,7 @@ const currentPath = Astro.url.pathname;
       <main id="main-content" class:list={[!isHome && "has-overlay-nav"]}>
         <slot />
       </main>
+      <SiteFooter lang={lang} />
     </div>
   </body>
 </html>
